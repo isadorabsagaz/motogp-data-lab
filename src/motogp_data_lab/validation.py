@@ -3,6 +3,7 @@ import re
 
 RACE_TYPES = ["RAC", "SPR"]
 UNCLASSIFIED_STATUS = ["DISQUALIFIED", "NOTFINISHFIRST", "OUTSTND"]
+KNOWN_STATUS = ["INSTND"] + UNCLASSIFIED_STATUS
 NO_TIME_STATUS = ["NOTFINISHFIRST", "DISQUALIFIED"]
 LAP_TIME_PATTERN = r"^\d{2}:\d{2}\.\d{3}$"
 GAP_PATTERN = r"^\d{1,2}\.\d{3}$"
@@ -220,6 +221,25 @@ def check_gap_lap_format(db) -> dict:
         "rule": "gap_lap_format",
         "dimension": "validity",
         **result,
+    }
+
+
+def check_known_status(db) -> dict:
+    unknown = {"status": {"$nin": KNOWN_STATUS}}
+    total = db["classification"].count_documents({})
+    failures = db["classification"].count_documents(unknown)
+
+    examples = list(db["classification"].find(
+        unknown,
+        {"status": 1, "position": 1, "session_id": 1, "rider.full_name": 1}
+    ).limit(5))
+
+    return {
+        "rule": "known_status",
+        "dimension": "validity",
+        "total": total,
+        "failures": failures,
+        "examples": examples,
     }
 
 
