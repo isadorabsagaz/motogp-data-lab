@@ -2,6 +2,7 @@
 import re
 
 RACE_TYPES = ["RAC", "SPR"]
+UNCLASSIFIED_STATUS = ['DISQUALIFIED', 'NOTFINISHFIRST', 'OUTSTND']
 LAP_TIME_PATTERN = r"^\d{2}:\d{2}\.\d{3}$"
 GAP_PATTERN = r"^\d{1,2}\.\d{3}$"
 LAPS_PATTERN = r"^\d+$"
@@ -66,7 +67,6 @@ def _find_unparseable(db, field, pattern) -> dict:
         "failures": failures,
         "examples": examples,
     }
-
 
 def check_unique_session_rider(db) -> dict:
     group_stage = { "$group": {
@@ -214,3 +214,24 @@ def check_gap_lap_format(db) -> dict:
         **result,
     }
 
+
+def check_position_status_consistency(db) -> dict:
+    inconsistent = { "$or": [
+        { "position": None, "status": { "$nin": UNCLASSIFIED_STATUS } },
+        { "position": { "$ne": None }, "status": { "$in": UNCLASSIFIED_STATUS } },
+    ]}
+
+    total = db["classification"].count_documents({})
+    failures = db["classification"].count_documents(inconsistent)
+
+    examples = list(db["classification"].find(
+        inconsistent, { "position": 1, "status": 1, "session_id": 1, "rider.full_name": 1 }
+    ).limit(5))
+
+    return {
+        "rule": "position_status_consistency",
+        "dimension": "consistency",
+        "total": total,
+        "failures": failures,
+        "examples": examples,
+    }
