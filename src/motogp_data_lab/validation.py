@@ -299,3 +299,30 @@ def check_race_time_status_consistency(db) -> dict:
         "failures": len(failures),
         "examples": failures[:5],
     }
+
+
+def check_gap_zero_consistency(db) -> dict:
+    inconsistent = { "$or": [
+        { "gap.first": "0.000",
+          "position": { "$nin": [None, 1] },
+           "gap.lap": { "$in": [None, "", "0"] } },
+        { "position": 1, "gap.first": { "$ne": "0.000"} },
+    ]}
+
+    total = db["classification"].count_documents({})
+
+    failures = db["classification"].count_documents(inconsistent)
+
+    examples = list(db["classification"].find(
+        inconsistent,
+        {"position": 1, "gap": 1, "best_lap.time": 1, "session_id": 1, "rider.full_name": 1 }
+    ).limit(5))
+
+    return {
+        "rule": "gap_zero_consistency",
+        "dimension": "consistency",
+        "total": total,
+        "failures": failures,
+        "examples": examples,
+    }
+
