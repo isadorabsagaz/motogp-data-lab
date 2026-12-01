@@ -235,3 +235,34 @@ def check_position_status_consistency(db) -> dict:
         "failures": failures,
         "examples": examples,
     }
+
+def check_position_best_lap_consistency(db) -> dict:
+    base = [
+        { "$lookup": { "from": "sessions", "localField": "session_id", "foreignField": "_id", "as": "s"} },
+        { "$unwind": "$s" },
+        { "$match": { "s.type": { "$nin": RACE_TYPES } } },
+    ]
+
+    inconsistent = { "$match": { "$or": [
+        { "position": None, "best_lap.time": { "$nin": [None, ""] } },
+        { "position": { "$ne": None }, "best_lap.time": { "$in": [None, ""] } },
+    ] }}
+
+    total_result = list(db["classification"].aggregate(base + [
+        { "$count": "n" }
+    ]))
+
+    total = total_result[0]["n"] if total_result else 0
+
+    failures = list(db["classification"].aggregate(base + [
+        inconsistent,
+        { "$project": { "position": 1, "best_lap.time": 1, "status": 1, "s.type": 1, "rider.full_name": 1 } },
+    ]))
+
+    return {
+        "rule": "position_best_lap_consistency",
+        "dimension": "consistency",
+        "total": total,
+        "failures": len(failures),
+        "examples": failures[:5],
+    }
