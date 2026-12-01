@@ -73,7 +73,7 @@ def _session_type_stage(type_filter) -> list:
     return [
         {"$lookup": {"from": "sessions", "localField": "session_id", "foreignField": "_id", "as": "s"}},
         {"$unwind": "$s"},
-        {"$match": {"s.type": {"$in": type_filter}}},
+        {"$match": {"s.type": type_filter}},
     ]
 
 def check_unique_session_rider(db) -> dict:
@@ -246,7 +246,7 @@ def check_position_status_consistency(db) -> dict:
 
 
 def check_position_best_lap_consistency(db) -> dict:
-    base = _session_type_stage(RACE_TYPES)
+    base = _session_type_stage({"$nin": RACE_TYPES})
 
     inconsistent = { "$match": { "$or": [
         { "position": None, "best_lap.time": { "$nin": [None, ""] } },
@@ -274,7 +274,7 @@ def check_position_best_lap_consistency(db) -> dict:
 
 
 def check_race_time_status_consistency(db) -> dict:
-    base = _session_type_stage(RACE_TYPES)
+    base = _session_type_stage({"$in": RACE_TYPES})
 
     inconsistent = { "$match": { "$or": [
         { "time": { "$in": [None, ""] }, "status": { "$nin": NO_TIME_STATUS } },
