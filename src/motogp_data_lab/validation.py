@@ -71,12 +71,14 @@ def _find_unparseable(db, field, pattern) -> dict:
         "examples": examples,
     }
 
+
 def _session_type_stage(type_filter) -> list:
     return [
         {"$lookup": {"from": "sessions", "localField": "session_id", "foreignField": "_id", "as": "s"}},
         {"$unwind": "$s"},
         {"$match": {"s.type": type_filter}},
     ]
+
 
 def check_unique_session_rider(db) -> dict:
     group_stage = { "$group": {
@@ -348,7 +350,7 @@ def check_gap_zero_consistency(db) -> dict:
     }
 
 
-def check_riders_per_session(db) -> dict:
+def check_riders_per_session_consistency(db) -> dict:
     event_list = list(db["classification"].aggregate([
         {"$group": {
             "_id": {"event": "$event_id", "cat": "$category_id"},
@@ -387,10 +389,22 @@ def check_riders_per_session(db) -> dict:
             })
 
     return {
-        "rule": "riders_per_session",
+        "rule": "riders_per_session_consistency",
         "dimension": "consistency",
         "total": len(session_list),
         "failures": len(failures),
         "examples": failures[:5],
     }
 
+ALL_RULES = [check_unique_session_rider, check_classification_session_ref, check_session_event_ref, check_best_lap_completeness,
+             check_position_completeness, check_gap_completeness, check_position_sequence, check_best_lap_time_format, check_race_time_format,
+             check_gap_first_format, check_gap_lap_format, check_known_status, check_position_status_consistency,
+             check_position_best_lap_consistency, check_race_time_status_consistency, check_gap_zero_consistency, check_riders_per_session_consistency]
+
+
+def run_validate_all(db) -> list[dict]:
+    all_results = []
+    for function in ALL_RULES:
+        all_results.append(function(db))
+
+    return all_results
