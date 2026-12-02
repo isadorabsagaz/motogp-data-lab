@@ -5,6 +5,7 @@ RACE_TYPES = ["RAC", "SPR"]
 UNCLASSIFIED_STATUS = ["DISQUALIFIED", "NOTFINISHFIRST", "OUTSTND"]
 KNOWN_STATUS = ["INSTND"] + UNCLASSIFIED_STATUS
 NO_TIME_STATUS = ["NOTFINISHFIRST", "DISQUALIFIED"]
+MIN_SESSION_RIDERS_RATIO = 0.8
 LAP_TIME_PATTERN = r"^\d{2}:\d{2}\.\d{3}$"
 GAP_PATTERN = r"^\d{1,2}\.\d{3}$"
 LAPS_PATTERN = r"^\d+$"
@@ -344,5 +345,52 @@ def check_gap_zero_consistency(db) -> dict:
         "total": total,
         "failures": failures,
         "examples": examples,
+    }
+
+
+def check_riders_per_session(db) -> dict:
+    event_list = list(db["classification"].aggregate([
+        {"$group": {
+            "_id": {"event": "$event_id", "cat": "$category_id"},
+            "riders": {"$addToSet": "$rider_id"},
+        }},
+        {"$project": { "n": {"$size": "$riders"} }}
+    ]))
+
+    event_riders = {}
+    for e in event_list:
+        key = (e["_id"]["event"], e["_id"]["cat"])
+        event_riders[key] = e["n"]
+
+    session_list = list(db["classification"].aggregate(
+        _session_type_stage({ "$ne": "Q" }) + [
+            {
+                "$group": {
+                    "_id": {"session": "$session_id", "event": "$event_id", "cat": "$category_id"},
+                    "n": {"$sum": 1}
+                }
+            }
+        ],
+    ))
+
+    failures = []
+    for s in session_list:
+        key = (s["_id"]["event"], s["_id"]["cat"])
+        total_event = event_riders[key]
+        ratio = s["n"] / total_event
+        if ratio < MIN_SESSION_RIDERS_RATIO:
+            failures.append({
+                "session_id": s["_id"]["session"],
+                "n": s["n"],
+                "event_riders": total_event,
+                "ratio": round(ratio, 2),
+            })
+
+    return {
+        "rule": "riders_per_session",
+        "dimension": "consistency",
+        "total": len(session_list),
+        "failures": len(failures),
+        "examples": failures[:5],
     }
 
