@@ -1,11 +1,14 @@
 import logging
 import argparse
+from datetime import datetime, timezone
 from src.motogp_data_lab import config, validation
 from src.motogp_data_lab.api_client import get_stats, reset_stats
 from src.motogp_data_lab.ingestion import collect_season
+from src.motogp_data_lab.report import render_report
 from src.motogp_data_lab.storage import MongoStorage
 
 logger = logging.getLogger(__name__)
+REPORT_PATH = "docs/data_quality_report.md"
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Collect season data")
@@ -49,6 +52,18 @@ def run_collect(storage, args):
         )
         raise
 
+def run_validate(storage):
+    logger.info("[ARGS] Running %d validation rules", len(validation.ALL_RULES))
+
+    storage.ping()
+    validation_results = validation.run_validate_all(storage.db)
+    text = render_report(validation_results, storage.db.name, datetime.now(timezone.utc))
+
+    with open(REPORT_PATH, "w", encoding="utf-8") as f:
+        f.write(text)
+
+    logger.info("[VALIDATE] %d rules run | File saved in %s", len(validation_results), REPORT_PATH)
+
 def main():
     args = parse_args()
 
@@ -61,12 +76,7 @@ def main():
 
     try:
         if args.command == "validate":
-            logger.info("[ARGS] Running %d validation rules", len(validation.ALL_RULES))
-
-            storage.ping()
-            validation_list = validation.run_validate_all(storage.db)
-            for item in validation_list:
-                print(item)
+            run_validate(storage)
         else:
             run_collect(storage, args)
     finally:
