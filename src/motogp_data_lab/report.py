@@ -26,21 +26,23 @@ EXPLANATIONS = {
         ),
     },
     "gap_zero_consistency": {
-        "scope": "MotoGP 2025 e MotoE 2024",
-        "expected_failures": 2,
+        "scope": "geral",
+        "expected_failures": 4,
         "explanation": (
-            "Empate exato entre Bezzecchi (P1) e Acosta (P2), ambos com 01:46.199. "
-            "Mesmo ocorreu para Jordi Torres (P1) e Garzó (P2), amsbos com  01:39.965."
-            "O desempate é pela segunda melhor volta, então o gap '0.000' de um P2 é real."
+            "Empate exato entre pilotos. O desempate é pela segunda melhor volta, então o gap '0.000' de um P2 é real."
+            "Acosta, MotoGP ITA FP1 2025, empatado com Bezzecchi (P1), os dois com 01:46.199;"
+            "Garzó, MotoE NED P2 2024, empatado com Torres, os dois com 01:39.965;"
+            "Canet, Moto2 GER Q1 2023, P2 com gap 0.000;"
+            "Guevara, Moto3 ITA RAC 2022, P2 com gap 0.000;"
         ),
     },
     "race_time_status_consistency": {
-        "scope": "geral",
-        "expected_failures": 2,
+        "scope": "Moto2 THA 2022 e 2024",
+        "expected_failures": 3,
         "explanation": (
-            "Status OUTSTND com 0 voltas e sem tempo, significa que cai antes de completar a 1ª volta."
-            "Pelo padrão seria NOTFINISHFIRST, mas a API registrou OUTSTND. Dado real, não bug de coleta."
-            "Casos conhecidos: Aldeguer e Arbolino (Moto2 - 2024)"
+            "Status NOTFINISHFIRST (não completou a 1ª volta) com tempo parcial registrado: "
+            "Beaubier (2022, 00:57.951), Aldeguer (2024, 00:50.985) e Arbolino (2024, 00:50.683). "
+            "Pelo padrão, NOTFINISHFIRST vem sem tempo. Dado real, não bug de coleta."
         ),
     },
     "position_best_lap_consistency": {
@@ -48,6 +50,14 @@ EXPLANATIONS = {
         "expected_failures": 1,
         "explanation": (
             "Xabi Zurutuza não retornou ao grid de relargada depois da bandeira vermelha, ficando com status NOTONRESTARTGRID"
+        ),
+    },
+    "position_sequence": {
+        "scope": "Moto3 POR Q2 2023",
+        "expected_failures": 1,
+        "explanation": (
+            "Ricardo Rossi e Kaito Toba fizeram o mesmo tempo (01:47.606), mas a API deu P11 para ambos e pulou a P12."
+            "Empate diferente do caso conhecido de gap_zero_consistency; Não houve critério de desempate."
         ),
     },
 }
