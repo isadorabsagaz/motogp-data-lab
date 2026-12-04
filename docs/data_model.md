@@ -73,7 +73,7 @@ Valores de `_source_endpoint`:
 | `sessions` | `results/sessions` |
 | `classification` | `results/session/{session_id}/classification` |
 | `grid` | `results/event/{event_id}/category/{category_id}/grid` |
-| `standings` | `results/standings` |
+| `standings` | `v2/results/world-standings` (até 03/12/2026: `results/standings`, v1) |
 | `teams` | `teams` |
 | `riders` | `riders/{rider_id}` |
 
@@ -293,7 +293,17 @@ Esse `id` **não é um identificador da API** e não deve ser usado para consult
 
 ## Coleção `standings`
 
-Um documento por piloto na classificação do campeonato de uma temporada e categoria. Vem da lista `classification` de `GET /results/standings?seasonUuid={season_id}&categoryUuid={category_id}`, que devolve um `dict` `{file, classification, xmlFile}` (`file` e `xmlFile` são links para PDF/XML e são descartados). A coleta faz **uma requisição por execução**, fora do laço de eventos, mesmo com `--event`.
+Um documento por piloto na classificação do campeonato de uma temporada e categoria. Vem da lista `classification.rider` de `GET /motogp/v2/results/world-standings?season={season_id}&category={category_id}&type=rider`, que devolve um `dict` `{classification: {rider, constructor, team}, files, official}` (`files` são links para PDF/XML e são descartados; só a lista `rider` é gravada). A coleta faz **uma requisição por execução**, fora do laço de eventos, mesmo com `--event`.
+
+### Mudança de endpoint (v1 → v2, 04/12/2026)
+
+Em 04/12/2026, o v1 `GET /motogp/v1/results/standings?seasonUuid=&categoryUuid=` passou a responder **HTTP 410 Gone** com `{"error":"deprecated","message":"Use /motogp/v2/results/world-standings"}` em todas as categorias de 2024 e 2025 (em 10/11 ainda respondia 200). A coleta da Moto2 2025 parou nesse passo, depois de gravar eventos, sessões, classificações e grid. Os parâmetros do v2 (`season`, `category` e `type=rider`, todos obrigatórios) foram descobertos pelas mensagens de erro 400 da própria API. Os outros endpoints da Results API continuam no v1.
+
+Conferido na MotoGP 2025 (29 pilotos, v1 já no banco × v2):
+- **Mesmo `id` nos 29 itens** e **mesmos `points`** por piloto: o upsert continua idempotente, sem duplicatas.
+- `team` (objeto) virou `team_name` (string). Os 29 documentos da MotoGP 2025 gravados pelo v1 mantêm o campo `team` antigo, porque o `$set` não remove campos.
+- Campos novos: `pointsFromFirst` e `pointsFromPrevious` (diferença para o líder e para o anterior). Também são retrato do momento da consulta.
+- `type=rider` é o campeonato de pilotos; o `dict` também tem as chaves `constructor` e `team` (campeonatos de construtores e equipes), não coletadas.
 
 | Campo | Tipo | Descrição |
 |---|---|---|
@@ -301,7 +311,8 @@ Um documento por piloto na classificação do campeonato de uma temporada e cate
 | `position` | int | Posição no campeonato. |
 | `points` | int | Pontos acumulados (Sprint + corrida). |
 | `rider` | objeto | `{id, full_name, country, legacy_id, riders_id, number, riders_api_uuid}`. |
-| `team` | objeto | `{id, name, legacy_id, season}`. Mesmo problema do `team.id` da classificação (ver [Equipe](#equipe-team)). |
+| `team_name` | string | Nome da equipe (v2). Os documentos gravados pelo v1 têm `team` no lugar: `{id, name, legacy_id, season}`, com o mesmo problema do `team.id` da classificação (ver [Equipe](#equipe-team)). |
+| `pointsFromFirst`, `pointsFromPrevious` | int | Diferença de pontos para o líder e para o piloto anterior (v2). |
 | `constructor` | objeto | `{id, name, legacy_id}`. |
 | `session` | string | Sempre `'RAC'` em 2025. |
 | `race_wins`, `podiums` | int | Vitórias e pódios em corridas. |

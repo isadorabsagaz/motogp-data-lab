@@ -1,47 +1,71 @@
 from datetime import datetime
 import json
 
+# Regras de completude (dimension == "completeness") são MÉTRICAS: o % de faltantes é
+# informado sem julgamento, e o "porquê" fica nas regras de consistência.
+# Por isso as entradas delas não têm expected_failures.
+# Nas demais, a falha só é "explicada" enquanto failures <= expected_failures.
 EXPLANATIONS = {
     "position_completeness": {
-       "scope": "MotoGP 2025",
-        "expected_failures": 166,
+        "scope": "geral",
         "explanation": (
-            "Pilotos sem posição não foram nem classificados, ficando com status OUTSTND (não completou), "
-            "NOTFINISHFIRST (não largou ou não completou a 1º volta) e DISQUALIFIED (desqualificado da corrida)."
-            "A regra position_status_consistency confirma que toda posição nula deve ter 1 desses status"
+            "Pilotos sem posição não foram classificados: status OUTSTND (não completou), "
+            "NOTFINISHFIRST (não largou ou não completou a 1ª volta), NOTSTARTED (não largou), "
+            "DISQUALIFIED (desclassificado), OUTOFLAPS (completou menos de 75% das voltas), "
+            "OUTOFTIME ( melhor volta acima de 105% da melhor volta da sessão)"
+            "A regra position_status_consistency confirma que toda posição nula tem um desses status."
         ),
     },
     "best_lap_completeness": {
-        "scope": "MotoGP 2025",
-        "expected_failures": 8,
+        "scope": "geral",
         "explanation": (
-            "Pilotos no treino/qualificação sem posição (nem entraram ou não completaram volta)"
-            "vêm com best_lap.time VAZIO (''). "
-            "A regra position_lap_consistency confirma que sem posição é equivalente a sem melhor volta"
+            "Pilotos de treino/qualificação sem posição (não entraram na pista ou não completaram volta) "
+            "vêm com best_lap.time vazio (''). "
+            "A regra position_best_lap_consistency confirma que sem posição equivale a sem melhor volta."
+            "OUTOFTIME é a exceção: ele não tem posição, mas tem melhor volta."
         ),
     },
     "gap_zero_consistency": {
         "scope": "MotoGP 2025",
         "expected_failures": 1,
         "explanation": (
-            "Esse é um caso engraçado em que ouve empate perfeito entre Bezzecchi (P1) e Acosta (P2), "
-            "ambos com tempo de 1:46:199 . O desempate é pela segunda melhor volta, então o gap 'o.000' para um P2 é real."
+            "Empate exato entre Bezzecchi (P1) e Acosta (P2), ambos com 01:46.199. "
+            "O desempate é pela segunda melhor volta, então o gap '0.000' de um P2 é real."
+        ),
+    },
+    "race_time_status_consistency": {
+        "scope": "Moto2 2025",
+        "expected_failures": 1,
+        "explanation": (
+            "Daniel Muñoz (JPN, RAC): status OUTSTND com 0 voltas e sem tempo. "
+            "Pelo padrão seria NOTFINISHFIRST, mas a API registrou OUTSTND. Dado real, não bug de coleta."
         ),
     },
 }
 
 STATUS_ICONS = {
     "ok": "✅",
+    "metric": "%",
     "explained": "!",
     "unknown": "x",
+}
+
+STATUS_LEGEND = {
+    "ok": "sem falhas",
+    "metric": "métrica de completude (% de faltantes)",
+    "explained": "falhas investigadas",
+    "unknown": "falhas desconhecidas",
 }
 
 def _status(result: dict) -> str:
     if result["failures"] == 0:
         return "ok"
 
+    if result["dimension"] == "completeness":
+        return "metric"
+
     explanation = EXPLANATIONS.get(result["rule"])
-    if explanation and result["failures"] <= explanation["expected_failures"]:
+    if explanation and result["failures"] <= explanation.get("expected_failures", 0):
         return "explained"
 
     return "unknown"
@@ -70,7 +94,11 @@ def _failure_section(result: dict) -> str:
     lines += [line + ".", ""]
 
     explanation = EXPLANATIONS.get(result["rule"])
-    if status == "explained":
+    if status == "metric":
+        lines += ["**Métrica de completude:** o valor é informado sem julgamento.", ""]
+        if explanation:
+            lines += [f"**O que significa ({explanation['scope']}):** {explanation['explanation']}", ""]
+    elif status == "explained":
         lines += [f"**Explicação ({explanation['scope']}):** {explanation['explanation']}", ""]
     elif explanation:
         lines += [
@@ -80,7 +108,7 @@ def _failure_section(result: dict) -> str:
             "",
         ]
     else:
-        lines += ["**Sem explicação registrada: ** investigar dado real x bug de coleta", ""]
+        lines += ["**Sem explicação registrada:** investigar (dado real × bug de coleta).", ""]
 
     if result.get("examples"):
         examples = json.dumps(result["examples"], default=str, ensure_ascii=False, indent=2)
@@ -103,9 +131,8 @@ def render_report(results: list[dict], db_name: str, generated_at: datetime) -> 
         f"Resumo: {summary} ({len(results)} regras)",
         "",
         "Legenda:",
-        "✅  sem falhas",
-        "!  falhas investigadas",
-        "x  falhas desconhecidas",
+        "",
+        *(f"- {STATUS_ICONS[k]} {text}" for k, text in STATUS_LEGEND.items()),
         "",
         _summary_table(results),
         ""

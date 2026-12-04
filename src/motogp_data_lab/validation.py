@@ -2,12 +2,13 @@
 import re
 
 RACE_TYPES = ["RAC", "SPR"]
-UNCLASSIFIED_STATUS = ["DISQUALIFIED", "NOTFINISHFIRST", "OUTSTND"]
+UNCLASSIFIED_STATUS = ["DISQUALIFIED", "NOTFINISHFIRST", "OUTSTND", "NOTSTARTED", "OUTOFLAPS", "OUTOFTIME", "FINISHEDTHRUPITS"]
 KNOWN_STATUS = ["INSTND"] + UNCLASSIFIED_STATUS
-NO_TIME_STATUS = ["NOTFINISHFIRST", "DISQUALIFIED"]
+NO_TIME_STATUS = ["NOTFINISHFIRST", "DISQUALIFIED", "NOTSTARTED"]
+LAP_WITHOUT_POSITION_STATUS = ["OUTOFTIME"]
 MIN_SESSION_RIDERS_RATIO = 0.8
 LAP_TIME_PATTERN = r"^\d{2}:\d{2}\.\d{3}$"
-GAP_PATTERN = r"^\d{1,2}\.\d{3}$"
+GAP_PATTERN = r"^\d+\.\d{3}$"
 LAPS_PATTERN = r"^\d+$"
 
 def _find_orphans(db, child, local_field, parent) -> dict:
@@ -272,7 +273,8 @@ def check_position_best_lap_consistency(db) -> dict:
     base = _session_type_stage({"$nin": RACE_TYPES})
 
     inconsistent = { "$match": { "$or": [
-        { "position": None, "best_lap.time": { "$nin": [None, ""] } },
+        { "position": None, "best_lap.time": { "$nin": [None, ""] },
+          "status": { "$nin": LAP_WITHOUT_POSITION_STATUS } },
         { "position": { "$ne": None }, "best_lap.time": { "$in": [None, ""] } },
     ] }}
 
