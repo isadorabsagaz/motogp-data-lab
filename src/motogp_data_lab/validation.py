@@ -2,9 +2,9 @@
 import re
 
 RACE_TYPES = ["RAC", "SPR"]
-UNCLASSIFIED_STATUS = ["DISQUALIFIED", "NOTFINISHFIRST", "OUTSTND", "NOTSTARTED", "OUTOFLAPS", "OUTOFTIME", "FINISHEDTHRUPITS"]
+UNCLASSIFIED_STATUS = ["DISQUALIFIED", "NOTFINISHFIRST", "OUTSTND", "NOTSTARTED", "OUTOFLAPS", "OUTOFTIME", "FINISHEDTHRUPITS", "NOTONRESTARTGRID"]
 KNOWN_STATUS = ["INSTND"] + UNCLASSIFIED_STATUS
-NO_TIME_STATUS = ["NOTFINISHFIRST", "DISQUALIFIED", "NOTSTARTED"]
+NO_TIME_STATUS = ["NOTFINISHFIRST", "DISQUALIFIED", "NOTSTARTED", "NOTONRESTARTGRID"]
 LAP_WITHOUT_POSITION_STATUS = ["OUTOFTIME"]
 MIN_SESSION_RIDERS_RATIO = 0.8
 LAP_TIME_PATTERN = r"^\d{2}:\d{2}\.\d{3}$"
@@ -302,7 +302,8 @@ def check_race_time_status_consistency(db) -> dict:
     base = _session_type_stage({"$in": RACE_TYPES})
 
     inconsistent = { "$match": { "$or": [
-        { "time": { "$in": [None, ""] }, "status": { "$nin": NO_TIME_STATUS } },
+        { "time": { "$in": [None, ""] }, "status": { "$nin": NO_TIME_STATUS },
+          "$nor": [ { "status": "OUTSTND", "total_laps": 0 } ] },
         { "time": { "$nin": [None, ""] }, "status": { "$in": NO_TIME_STATUS } },
     ]}}
 

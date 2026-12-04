@@ -12,7 +12,7 @@ EXPLANATIONS = {
             "Pilotos sem posição não foram classificados: status OUTSTND (não completou), "
             "NOTFINISHFIRST (não largou ou não completou a 1ª volta), NOTSTARTED (não largou), "
             "DISQUALIFIED (desclassificado), OUTOFLAPS (completou menos de 75% das voltas), "
-            "OUTOFTIME ( melhor volta acima de 105% da melhor volta da sessão)"
+            "OUTOFTIME (melhor volta acima de 105% da melhor volta da sessão), NOTONRESTARTGRID (não reiniciou a corrida)"
             "A regra position_status_consistency confirma que toda posição nula tem um desses status."
         ),
     },
@@ -26,19 +26,28 @@ EXPLANATIONS = {
         ),
     },
     "gap_zero_consistency": {
-        "scope": "MotoGP 2025",
-        "expected_failures": 1,
+        "scope": "MotoGP 2025 e MotoE 2024",
+        "expected_failures": 2,
         "explanation": (
             "Empate exato entre Bezzecchi (P1) e Acosta (P2), ambos com 01:46.199. "
+            "Mesmo ocorreu para Jordi Torres (P1) e Garzó (P2), amsbos com  01:39.965."
             "O desempate é pela segunda melhor volta, então o gap '0.000' de um P2 é real."
         ),
     },
     "race_time_status_consistency": {
-        "scope": "Moto2 2025",
+        "scope": "geral",
+        "expected_failures": 2,
+        "explanation": (
+            "Status OUTSTND com 0 voltas e sem tempo, significa que cai antes de completar a 1ª volta."
+            "Pelo padrão seria NOTFINISHFIRST, mas a API registrou OUTSTND. Dado real, não bug de coleta."
+            "Casos conhecidos: Aldeguer e Arbolino (Moto2 - 2024)"
+        ),
+    },
+    "position_best_lap_consistency": {
+        "scope": "Moto2",
         "expected_failures": 1,
         "explanation": (
-            "Daniel Muñoz (JPN, RAC): status OUTSTND com 0 voltas e sem tempo. "
-            "Pelo padrão seria NOTFINISHFIRST, mas a API registrou OUTSTND. Dado real, não bug de coleta."
+            "Xabi Zurutuza não retornou ao grid de relargada depois da bandeira vermelha, ficando com status NOTONRESTARTGRID"
         ),
     },
 }
