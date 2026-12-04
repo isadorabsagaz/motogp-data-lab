@@ -9,7 +9,7 @@ from src.motogp_data_lab import main as main_module
 
 MAIN = "src.motogp_data_lab.main"
 
-ARGS = argparse.Namespace(season=2025, category="MotoGP", event="THA", force=False)
+ARGS = argparse.Namespace(season=2025, category="MotoGP", event="THA", force=False, command="collect")
 RUN_ID = ObjectId()
 STARTED_AT = datetime(2026, 11, 10, tzinfo=timezone.utc)
 

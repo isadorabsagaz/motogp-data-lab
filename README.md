@@ -36,20 +36,28 @@ Uma plataforma de análise do campeonato que coleta resultados históricos, comp
 
 ### Fonte de dados
 
-A coleta inicial utiliza a API comunitária documentada do MotoGP PulseLive:
+A coleta utiliza a API comunitária documentada do MotoGP PulseLive:
 
-- **Base URL:** `https://api.motogp.pulselive.com/motogp/v1`
+- **Base URL:** `https://api.motogp.pulselive.com/motogp/v1` (e `/motogp/v2` para a classificação do campeonato)
 - **Documentação comunitária:** [MotoGP-API — GitHub](https://github.com/robschmitt/MotoGP-API)
 
 Endpoints utilizados:
 
-- `GET /results/seasons` — temporadas disponíveis.
-- `GET /results/events?seasonUuid={season_id}` — eventos de uma temporada.
-- `GET /results/categories?seasonUuid={season_id}` — categorias.
-- `GET /results/sessions?eventUuid={event_id}&categoryUuid={category_id}` — sessões de um evento e categoria.
-- `GET /results/session/{session_id}/classification?seasonYear={year}&test=false` — classificação de uma sessão.
+| Endpoint | Conteúdo | Coleção |
+|---|---|---|
+| `GET v1/results/seasons` | temporadas disponíveis | (consulta) |
+| `GET v1/results/categories?seasonUuid=` | categorias de uma temporada | (consulta) |
+| `GET v1/results/events?seasonUuid=&isFinished=true` | eventos já realizados | `events` |
+| `GET v1/results/sessions?eventUuid=&categoryUuid=` | sessões de um evento e categoria | `sessions` |
+| `GET v1/results/session/{session_id}/classification` | classificação de uma sessão | `classification` |
+| `GET v1/results/event/{event_id}/category/{category_id}/grid` | grid de largada | `grid` |
+| `GET v2/results/world-standings?season=&category=&type=rider` | classificação do campeonato de pilotos | `standings` |
+| `GET v1/teams?categoryUuid=&seasonYear=` | equipes | `teams` |
+| `GET v1/riders/{rider_id}` | perfil do piloto | `riders` |
 
-> **Nota:** trata-se de uma API comunitariamente documentada, não de um contrato público oficial garantido. Os endpoints e formatos podem mudar. A coleta deve respeitar as condições de acesso e evitar requisições excessivas.
+O cliente aplica um intervalo mínimo entre requisições (throttling) e até 3 tentativas com backoff para erros 429 e 5xx.
+
+> **Nota:** trata-se de uma API comunitariamente documentada, não de um contrato público oficial garantido. Os endpoints e formatos podem mudar: em 12/2026, o `v1/results/standings` passou a responder `410 Gone` e a coleta migrou para o `v2/results/world-standings` (ver `docs/data_model.md`). A coleta deve respeitar as condições de acesso e evitar requisições excessivas.
 
 ## Arquitetura
 
@@ -60,11 +68,13 @@ MotoGP PulseLive API
  Python — requests
         |
         v
- Ingestão e validação
+ Ingestão (main.py collect)
         |
         v
- MongoDB — Docker
-        |
+ MongoDB — Docker  ──>  Validação (main.py validate)
+        |                    |
+        |                    v
+        |           docs/data_quality_report.md
         v
  Pandas / Jupyter
         |
@@ -98,13 +108,17 @@ motogp-data-lab/
 │       ├── storage.py
 │       ├── ingestion.py
 │       ├── validation.py
+│       ├── report.py
 │       └── main.py
 ├── tests/
-│   └── test_api_client.py
-├── test_api.py
-├── test_storage.py
-├── notebooks/        (planejado)
-└── docs/             (planejado)
+│   ├── test_api_client.py
+│   ├── test_ingestion.py
+│   ├── test_main.py
+│   └── test_storage.py
+├── docs/
+│   ├── data_model.md
+│   └── data_quality_report.md
+└── notebooks/        (planejado)
 ```
 
 - `docker-compose.yaml`: serviços `mongodb` (com autenticação e healthcheck) e `ingestion`.
@@ -112,20 +126,39 @@ motogp-data-lab/
 - `.env.example`: modelo das variáveis de ambiente; o `.env` real fica fora do Git.
 - `config.py`: lê as variáveis de ambiente (`MONGO_URI`, `MONGO_DB`, `LOG_LEVEL`).
 - `api_client.py`: centraliza as requisições HTTP à API, com retry, throttling, logs e uma função por endpoint.
-- `storage.py`: gerencia a conexão e as operações no MongoDB.
-- `ingestion.py`: coordena a coleta de eventos, sessões e classificações.
-- `validation.py`: regras de qualidade dos dados (em desenvolvimento).
-- `main.py`: ponto de entrada para executar o pipeline.
-- `tests/`: testes automatizados com pytest.
-- `test_api.py` e `test_storage.py`: scripts de verificação manual contra a API real e o MongoDB.
+- `storage.py`: gerencia a conexão e as operações no MongoDB: upsert idempotente pelo `id` da API, criação dos índices e registro de cada execução na coleção `ingestion_runs` (status, duração, contagens e número de requisições).
+- `ingestion.py`: coordena a coleta de uma temporada e categoria (eventos, sessões, classificações, grid, standings, equipes e pilotos). Sessões que já têm classificação são puladas, a menos que se use `--force`.
+- `validation.py`: 17 regras de qualidade dos dados (unicidade, integridade referencial, completude, validade e consistência).
+- `report.py`: gera o relatório de qualidade em Markdown, com as falhas já investigadas e explicadas.
+- `main.py`: ponto de entrada, com os comandos `collect` (padrão) e `validate`.
+- `tests/`: testes automatizados com pytest (API e MongoDB simulados).
+- `docs/data_model.md`: modelo de dados (coleções, campos, identificadores e relacionamentos).
+- `docs/data_quality_report.md`: último relatório de qualidade gerado pelo `validate`.
 - `notebooks/`: análises exploratórias e experimentos estatísticos.
-- `docs/`: documentação do modelo de dados (coleções, campos e relacionamentos).
+
+## Dados coletados
+
+**Escopo atual:** temporadas 2022–2025 × categorias MotoGP, Moto2, Moto3 e MotoE.
+
+| Coleção | Documentos |
+|---|---|
+| `classification` | 40.803 |
+| `grid` | 7.018 |
+| `sessions` | 1.852 |
+| `standings` | 532 |
+| `riders` | 210 |
+| `teams` | 209 |
+| `events` | 82 |
+
+Cerca de 66 MB de dados (19,5 MB em disco, com compressão). Cada temporada × categoria leva ~1 minuto de coleta (~200 requisições). A validação mais recente não tem falhas desconhecidas: os casos fora do padrão foram investigados e são dados reais da API (ver `docs/data_quality_report.md`).
+
+**Próximo passo:** ampliar a coleta a partir de 2002, início da era MotoGP (categorias MotoGP, 250cc e 125cc até 2009).
 
 ## Plano de desenvolvimento
 
 ### 1. Validar a coleta inicial
 
-**Status:** primeira coleta concluída para o GP da Tailândia de 2025.
+**Status:** concluída. 17 regras de qualidade, executadas com `validate`, que gera o relatório em `docs/data_quality_report.md`.
 
 - Confirmar os documentos nas coleções `events`, `sessions` e `classification`.
 - Verificar quantidades, campos ausentes e relacionamentos entre documentos.
@@ -136,6 +169,8 @@ motogp-data-lab/
 
 ### 2. Consolidar o modelo de dados
 
+**Status:** concluída. Modelo documentado em `docs/data_model.md`, índices criados pelo pipeline, retry com backoff e registro das execuções em `ingestion_runs`.
+
 - Documentar o esquema das coleções e os identificadores utilizados.
 - Definir índices para consultas frequentes.
 - Validar referências entre eventos, sessões e classificações.
@@ -145,6 +180,8 @@ motogp-data-lab/
 
 ### 3. Realizar análise exploratória
 
+**Status:** não iniciada.
+
 - Transformar os documentos em DataFrames com Pandas.
 - Limpar e normalizar tempos, posições e valores ausentes.
 - Calcular estatísticas de desempenho e consistência.
@@ -153,6 +190,8 @@ motogp-data-lab/
 **Resultado esperado:** um conjunto de análises documentadas, com conclusões e limitações.
 
 ### 4. Expandir a coleta histórica
+
+**Status:** em andamento. Coletadas as temporadas 2022–2025 nas 4 categorias atuais; próxima etapa a partir de 2002.
 
 - Expandir do GP da Tailândia para os demais eventos de 2025.
 - Avaliar a inclusão de outras temporadas e categorias.
@@ -192,13 +231,60 @@ docker compose up -d
 docker compose ps
 ```
 
-Executar o pipeline:
+Copiar o `.env.example` para `.env` e preencher as credenciais do MongoDB:
 
 ```bash
-python -m src.motogp_data_lab.main
+cp .env.example .env
 ```
 
-Para executar os testes unitários da API:
+### Coleta
+
+O pipeline roda a partir da raiz do repositório, como módulo:
+
+```bash
+# temporada 2025 da MotoGP (padrão)
+python -m src.motogp_data_lab.main
+
+# outra temporada e categoria (nome sem o ™)
+python -m src.motogp_data_lab.main --season 2024 --category Moto2
+
+# só um evento, pelo short_name
+python -m src.motogp_data_lab.main --season 2025 --category MotoGP --event THA
+
+# coletar de novo sessões que já têm classificação
+python -m src.motogp_data_lab.main --season 2025 --category MotoGP --force
+```
+
+| Argumento | Padrão | Descrição |
+|---|---|---|
+| `--season` | `2025` | ano da temporada |
+| `--category` | `MotoGP` | nome da categoria sem o ™ (`MotoGP`, `Moto2`, `Moto3`, `MotoE`, `250cc`, `125cc`…) |
+| `--event` | todos | `short_name` do evento (ex.: `THA`) |
+| `--force` | desligado | sobrescreve sessões já coletadas |
+
+A coleta é idempotente: executá-la de novo não duplica documentos. Para várias temporadas e categorias, um laço no shell, guardando um log por execução:
+
+```bash
+mkdir -p logs   # a pasta logs/ fica fora do Git
+for c in MotoGP Moto2 Moto3 MotoE; do
+  python -m src.motogp_data_lab.main --season 2024 --category $c 2>&1 | tee logs/2024_${c,,}.log
+done
+```
+
+### Validação
+
+Executa as regras de qualidade sobre a base inteira e grava o relatório em `docs/data_quality_report.md`:
+
+```bash
+python -m src.motogp_data_lab.main validate
+```
+
+No relatório, ✅ indica regra sem falhas, `%` uma métrica de completude, `!` falhas investigadas e explicadas, e `x` falhas desconhecidas, que precisam ser investigadas.
+
+### Testes e utilitários
+
+Para executar os testes automatizados:
+
 ```bash
 pytest -v
 ```
@@ -207,6 +293,12 @@ Para consultar os logs do MongoDB:
 
 ```bash
 docker compose logs mongodb
+```
+
+Para acessar o mongosh do MongoDB (a última execução da coleta fica em `db.ingestion_runs.find().sort({started_at: -1}).limit(1)`):
+
+```bash
+docker compose exec mongodb sh -c 'mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin motogp'
 ```
 
 ### Dependências Python
@@ -221,19 +313,6 @@ As dependências ficam em dois arquivos, todas com versão fixada:
 A imagem Docker instala apenas o `requirements.txt`, então as ferramentas de desenvolvimento não entram nela.
 
 Pandas, Jupyter, bibliotecas de visualização e Scikit-learn serão adicionados quando as respectivas etapas forem iniciadas.
-
-## Relação com as disciplinas do mestrado
-
-| Disciplina | Aplicação no projeto |
-|---|---|
-| Big Data | Ingestão, armazenamento, modelagem e processamento de dados |
-| Ciência de Dados / Machine Learning | Estatística, análise exploratória, atributos e modelos preditivos |
-| Séries temporais | Evolução do desempenho ao longo das sessões e temporadas |
-| Model-Based Development | Modelagem do pipeline, estados, transições e tratamento de falhas |
-| Cyber-Physical Systems | Possível extensão com simulação de telemetria e coleta via MQTT |
-| NLP | Possível extensão para análise de notícias e comentários sobre corridas |
-
-As extensões de telemetria e NLP são possibilidades futuras, não requisitos para a primeira versão.
 
 ## Critérios de evolução
 

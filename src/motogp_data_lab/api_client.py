@@ -8,6 +8,7 @@ from urllib3.util import Retry
 logger = logging.getLogger(__name__)
 
 BASE_URL = "https://api.motogp.pulselive.com/motogp/v1"
+BASE_URL_V2 = "https://api.motogp.pulselive.com/motogp/v2"
 MIN_REQUEST_INTERVAL = 0.2
 _last_request_time = 0.0
 _stats = {"requests": 0, "failed_requests": 0}
@@ -37,8 +38,8 @@ def _build_session():
 
 _http_session = _build_session()
 
-def get_json(path: str, params: dict | None = None):
-    url = f"{BASE_URL}/{path.lstrip('/')}"
+def get_json(path: str, params: dict | None = None, base_url: str = BASE_URL):
+    url = f"{base_url}/{path.lstrip('/')}"
 
     try:
         _stats["requests"] += 1
@@ -103,8 +104,9 @@ def get_grid(event_id: str, category_id: str)  -> list[dict]:
 
 def get_standings(season_id: str, category_id: str) -> dict:
     return get_json(
-        "results/standings",
-        {"seasonUuid": season_id, "categoryUuid": category_id},
+        "results/world-standings",
+        {"season": season_id, "category": category_id, "type": "rider"},
+        base_url=BASE_URL_V2,
     )
 
 def get_riders() -> list[dict]:
