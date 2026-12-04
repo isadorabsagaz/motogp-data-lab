@@ -104,7 +104,7 @@ def fake_api():
          patch(f"{INGESTION}.get_sessions", return_value=[]) as mock_sessions, \
          patch(f"{INGESTION}.get_classification", return_value={"classification": []}) as mock_classification, \
          patch(f"{INGESTION}.get_grid", return_value=[]) as mock_grid, \
-         patch(f"{INGESTION}.get_standings", return_value={"classification": []}) as mock_standings, \
+         patch(f"{INGESTION}.get_standings", return_value={"classification": {"rider": []}}) as mock_standings, \
          patch(f"{INGESTION}.get_teams", return_value=[]) as mock_teams, \
          patch(f"{INGESTION}.get_rider", side_effect=lambda rider_id: {"id": rider_id}) as mock_rider:
         yield {
@@ -308,12 +308,18 @@ def test_collect_season_collects_grid_even_when_sessions_skipped(fake_api):
 
 # ---------- standings ----------
 
+# formato do v2 (results/world-standings): pilotos em classification.rider
 FAKE_STANDINGS = {
-    "file": "worldstanding.pdf",
-    "classification": [
-        {"id": "ST1", "position": 1, "points": 545, "rider": {"id": "R1"}},
-        {"id": "ST2", "position": 2, "points": 467, "rider": {"id": "R2"}},
-    ],
+    "files": {"pdf": "worldstanding.pdf"},
+    "official": True,
+    "classification": {
+        "rider": [
+            {"id": "ST1", "position": 1, "points": 545, "rider": {"id": "R1"}},
+            {"id": "ST2", "position": 2, "points": 467, "rider": {"id": "R2"}},
+        ],
+        "constructor": [],
+        "team": [],
+    },
 }
 
 

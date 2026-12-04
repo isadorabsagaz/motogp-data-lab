@@ -188,7 +188,7 @@ def collect_season(
 
     #6. standings results
     result = get_standings(season_id=season_id, category_id=category_id)
-    standings = result.get("classification", [])
+    standings = (result.get("classification") or {}).get("rider") or []
 
     standing_list = []
     for item in standings:
@@ -203,7 +203,7 @@ def collect_season(
         standing_list.append(document)
 
     write_result = storage.upsert_many(
-        "standings", standing_list, "results/standings"
+        "standings", standing_list, "v2/results/world-standings"
     )
 
     _add_counts(stats, "standings", str(season_year), len(standing_list), write_result)
