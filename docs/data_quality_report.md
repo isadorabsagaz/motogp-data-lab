@@ -1,6 +1,6 @@
 # Relatório de qualidade de dados (Validação)
 
-Base de dados: `motogp` | Gerado em: `07-12-2026 10:28:51` UTC
+Base de dados: `motogp` | Gerado em: `07-12-2026 19:07:47` UTC
 
 Resumo: 8 ✅ · 2 % · 7 ! · 0 x (17 regras)
 
@@ -13,23 +13,23 @@ Legenda:
 
 | Regra | Dimensão | Total | Falhas | Status |
 |---|---|---|---|---|
-| `classification_unique_session_rider` | `uniqueness` | `195869` | `0` | `✅` |
-| `classification_session_ref` | `referential_integrity` | `195869` | `0` | `✅` |
-| `session_event_ref` | `referential_integrity` | `8263` | `0` | `✅` |
+| `classification_unique_session_rider` | `uniqueness` | `196283` | `0` | `✅` |
+| `classification_session_ref` | `referential_integrity` | `196283` | `0` | `✅` |
+| `session_event_ref` | `referential_integrity` | `8455` | `0` | `✅` |
 | `best_lap_completeness` | `completeness` | `159690` | `1747` | `%` |
-| `position_completeness` | `completeness` | `195869` | `10556` | `%` |
-| `gap_completeness` | `completeness` | `195869` | `0` | `✅` |
-| `position_sequence` | `validity` | `7581` | `2` | `!` |
+| `position_completeness` | `completeness` | `196283` | `10660` | `%` |
+| `gap_completeness` | `completeness` | `196283` | `0` | `✅` |
+| `position_sequence` | `validity` | `7597` | `2` | `!` |
 | `best_lap_time_format` | `validity` | `157943` | `0` | `✅` |
-| `race_time_format` | `validity` | `34929` | `0` | `✅` |
-| `gap_first_format` | `validity` | `195869` | `0` | `✅` |
-| `gap_lap_format` | `validity` | `36179` | `3` | `!` |
-| `known_status` | `validity` | `195869` | `53` | `!` |
-| `position_status_consistency` | `consistency` | `195869` | `8` | `!` |
+| `race_time_format` | `validity` | `35335` | `0` | `✅` |
+| `gap_first_format` | `validity` | `196283` | `0` | `✅` |
+| `gap_lap_format` | `validity` | `36593` | `3` | `!` |
+| `known_status` | `validity` | `196283` | `53` | `!` |
+| `position_status_consistency` | `consistency` | `196283` | `8` | `!` |
 | `position_best_lap_consistency` | `consistency` | `159690` | `0` | `✅` |
-| `race_time_status_consistency` | `consistency` | `36179` | `86` | `!` |
-| `gap_zero_consistency` | `consistency` | `195869` | `21` | `!` |
-| `riders_per_session_consistency` | `consistency` | `6507` | `1` | `!` |
+| `race_time_status_consistency` | `consistency` | `36593` | `86` | `!` |
+| `gap_zero_consistency` | `consistency` | `196283` | `21` | `!` |
+| `riders_per_session_consistency` | `consistency` | `6523` | `1` | `!` |
 
 ## `best_lap_completeness` %
 
@@ -113,7 +113,7 @@ Exemplos:
 
 ## `position_completeness` %
 
-10556 falha(s) em 195869 (5.39%).
+10660 falha(s) em 196283 (5.43%).
 
 **Métrica de completude:** o valor é informado sem julgamento.
 
@@ -183,7 +183,7 @@ Exemplos:
 
 ## `position_sequence` !
 
-2 falha(s) em 7581.
+2 falha(s) em 7597.
 
 **Explicação (Moto3, Moto2):** 1. Ricardo Rossi e Kaito Toba fizeram o mesmo tempo (01:47.606), mas a API deu P11 para ambos e pulou a P12 na Moto3 POR Q2 2023Empate diferente do caso conhecido de gap_zero_consistency; Não houve critério de desempate; 2. Yonny Hernández EXCLUDED depois do término da corrida, deixando a P23 vaga na 2011 MAL Moto2 RAC
 
@@ -192,25 +192,25 @@ Exemplos:
 ```json
 [
   {
-    "_id": "1d40ad47-89f0-4b75-a3e7-a7cd419cd5a5",
-    "n": 23,
-    "min": 1,
-    "max": 24,
-    "n_distinct": 23
-  },
-  {
     "_id": "2480a41c-f61c-4dd5-8e4e-b4963aafa959",
     "n": 18,
     "min": 1,
     "max": 18,
     "n_distinct": 17
+  },
+  {
+    "_id": "1d40ad47-89f0-4b75-a3e7-a7cd419cd5a5",
+    "n": 23,
+    "min": 1,
+    "max": 24,
+    "n_distinct": 23
   }
 ]
 ```
 
 ## `gap_lap_format` !
 
-3 falha(s) em 36179.
+3 falha(s) em 36593.
 
 **Explicação (2005 SPA 125cc RAC):** CASO DE VERACIDADE!Apesar de os dados existirem na internet, a API retornou o dado errado:  'lap': '-2' Pilotos: Joan Olive ficou em 8º na corrida, Aleix Espargaró ficou em 14º e Raffaele de Rosa realmente não terminou pois sofreu acidente; Além disso, race_time_format passa porque o formato do tempo está certo, mas o valor (01:48.817) não faz sentido
 
@@ -253,7 +253,7 @@ Exemplos:
 
 ## `known_status` !
 
-53 falha(s) em 195869.
+53 falha(s) em 196283.
 
 **Explicação (2003 POR MotoGP (24) + 250cc (29)):** Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes:  'status': '', 'total_laps': 0, 'time': '' A mesma lacuna explica falhas em position_status_consistency, race_time_status_consistency e gap_zero_consistency
 
@@ -311,7 +311,7 @@ Exemplos:
 
 ## `position_status_consistency` !
 
-8 falha(s) em 195869.
+8 falha(s) em 196283.
 
 **Explicação (2003 POR):** Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes:  'status': '', 'total_laps': 0, 'time': '', 'position': nullA mesma lacuna explica falhas em known_status, race_time_status_consistency e gap_zero_consistency
 
@@ -369,7 +369,7 @@ Exemplos:
 
 ## `race_time_status_consistency` !
 
-86 falha(s) em 36179.
+86 falha(s) em 36593.
 
 **Explicação (Moto2 THA 2022 e 2024, 2003 POR + 2012 AUS Moto2):** 1. Status NOTFINISHFIRST (não completou a 1ª volta) com tempo parcial registrado: Beaubier (2022, 00:57.951), Aldeguer (2024, 00:50.985) e Arbolino (2024, 00:50.683). Pelo padrão, NOTFINISHFIRST vem sem tempo. Dado real, não bug de coleta.2. Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes:  'status': '', 'total_laps': 0, 'time': '', 'position': nullA mesma lacuna explica falhas em known_status, position_status_consistency e gap_zero_consistency
 
@@ -442,7 +442,7 @@ Exemplos:
 
 ## `gap_zero_consistency` !
 
-21 falha(s) em 195869.
+21 falha(s) em 196283.
 
 **Explicação (geral):** Empate exato entre pilotos. O desempate é pela segunda melhor volta, então o gap '0.000' de um P2 é real.Acosta, MotoGP ITA FP1 2025, empatado com Bezzecchi (P1), os dois com 01:46.199;Garzó, MotoE NED P2 2024, empatado com Torres, os dois com 01:39.965;Canet, Moto2 GER Q1 2023, P2 com gap 0.000;Guevara, Moto3 ITA RAC 2022, P2 com gap 0.000;outros...
 
@@ -527,7 +527,7 @@ Exemplos:
 
 ## `riders_per_session_consistency` !
 
-1 falha(s) em 6507.
+1 falha(s) em 6523.
 
 **Explicação (2010 GER MotoGP RAC2):** Houve bandeira vermelha e apenas 17 pilotos relargaram. Desses, somente 12 terminaram a corrida
 
