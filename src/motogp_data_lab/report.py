@@ -12,7 +12,8 @@ EXPLANATIONS = {
             "Pilotos sem posição não foram classificados: status OUTSTND (não completou), "
             "NOTFINISHFIRST (não largou ou não completou a 1ª volta), NOTSTARTED (não largou), "
             "DISQUALIFIED (desclassificado), OUTOFLAPS (completou menos de 75% das voltas), "
-            "OUTOFTIME (melhor volta acima de 105% da melhor volta da sessão), NOTONRESTARTGRID (não reiniciou a corrida)"
+            "OUTOFTIME (melhor volta acima de 105% da melhor volta da sessão), NOTONRESTARTGRID (não reiniciou a corrida), "
+            "WILLNOTSTART (nem começou a corrida)."
             "A regra position_status_consistency confirma que toda posição nula tem um desses status."
         ),
     },
@@ -27,22 +28,26 @@ EXPLANATIONS = {
     },
     "gap_zero_consistency": {
         "scope": "geral",
-        "expected_failures": 4,
+        "expected_failures": 21,
         "explanation": (
             "Empate exato entre pilotos. O desempate é pela segunda melhor volta, então o gap '0.000' de um P2 é real."
             "Acosta, MotoGP ITA FP1 2025, empatado com Bezzecchi (P1), os dois com 01:46.199;"
             "Garzó, MotoE NED P2 2024, empatado com Torres, os dois com 01:39.965;"
             "Canet, Moto2 GER Q1 2023, P2 com gap 0.000;"
             "Guevara, Moto3 ITA RAC 2022, P2 com gap 0.000;"
+            "outros..."
         ),
     },
     "race_time_status_consistency": {
-        "scope": "Moto2 THA 2022 e 2024",
-        "expected_failures": 3,
+        "scope": "Moto2 THA 2022 e 2024, 2003 POR + 2012 AUS Moto2",
+        "expected_failures": 86,
         "explanation": (
-            "Status NOTFINISHFIRST (não completou a 1ª volta) com tempo parcial registrado: "
+            "1. Status NOTFINISHFIRST (não completou a 1ª volta) com tempo parcial registrado: "
             "Beaubier (2022, 00:57.951), Aldeguer (2024, 00:50.985) e Arbolino (2024, 00:50.683). "
             "Pelo padrão, NOTFINISHFIRST vem sem tempo. Dado real, não bug de coleta."
+            "2. Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes: "
+            " 'status': '', 'total_laps': 0, 'time': '', 'position': null"
+            "A mesma lacuna explica falhas em known_status, position_status_consistency e gap_zero_consistency"
         ),
     },
     "position_best_lap_consistency": {
@@ -53,11 +58,48 @@ EXPLANATIONS = {
         ),
     },
     "position_sequence": {
-        "scope": "Moto3 POR Q2 2023",
+        "scope": "Moto3, Moto2",
+        "expected_failures": 2,
+        "explanation": (
+            "1. Ricardo Rossi e Kaito Toba fizeram o mesmo tempo (01:47.606), mas a API deu P11 para ambos e pulou a P12 na Moto3 POR Q2 2023"
+            "Empate diferente do caso conhecido de gap_zero_consistency; Não houve critério de desempate; "
+            "2. Yonny Hernández EXCLUDED depois do término da corrida, deixando a P23 vaga na 2011 MAL Moto2 RAC"
+        ),
+    },
+    "gap_lap_format": {
+        "scope": "2005 SPA 125cc RAC",
+        "expected_failures": 3,
+        "explanation": (
+            "CASO DE VERACIDADE!"
+            "Apesar de os dados existirem na internet, a API retornou o dado errado: "
+            " 'lap': '-2' "
+            "Pilotos: Joan Olive ficou em 8º na corrida, Aleix Espargaró ficou em 14º e Raffaele de Rosa realmente não terminou pois sofreu acidente; "
+            "Além disso, race_time_format passa porque o formato do tempo está certo, mas o valor (01:48.817) não faz sentido"
+        ),
+    },
+    "known_status": {
+        "scope": "2003 POR MotoGP (24) + 250cc (29)",
+        "expected_failures": 53,
+        "explanation": (
+            "Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes: "
+            " 'status': '', 'total_laps': 0, 'time': '' "
+            "A mesma lacuna explica falhas em position_status_consistency, race_time_status_consistency e gap_zero_consistency"
+        ),
+    },
+    "position_status_consistency": {
+        "scope": "2003 POR",
+        "expected_failures": 8,
+        "explanation": (
+            "Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes: "
+            " 'status': '', 'total_laps': 0, 'time': '', 'position': null"
+            "A mesma lacuna explica falhas em known_status, race_time_status_consistency e gap_zero_consistency"
+        ),
+    },
+    "riders_per_session_consistency": {
+        "scope": "2010 GER MotoGP RAC2",
         "expected_failures": 1,
         "explanation": (
-            "Ricardo Rossi e Kaito Toba fizeram o mesmo tempo (01:47.606), mas a API deu P11 para ambos e pulou a P12."
-            "Empate diferente do caso conhecido de gap_zero_consistency; Não houve critério de desempate."
+            "Houve bandeira vermelha e apenas 17 pilotos relargaram. Desses, somente 12 terminaram a corrida"
         ),
     },
 }
