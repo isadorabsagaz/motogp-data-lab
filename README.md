@@ -289,6 +289,8 @@ Para executar os testes automatizados:
 pytest -v
 ```
 
+### MongoDB
+
 Para consultar os logs do MongoDB:
 
 ```bash
@@ -299,6 +301,32 @@ Para acessar o mongosh do MongoDB (a última execução da coleta fica em `db.in
 
 ```bash
 docker compose exec mongodb sh -c 'mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin motogp'
+```
+
+Para fazer o dump do principal (motogp-mongodb) para um arquivo fora dos repositórios:
+```bash
+mkdir -p ~/motogp-dumps
+
+docker exec motogp-mongodb sh -c 'mongodump \
+  --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
+  --authenticationDatabase admin --db motogp --archive --gzip' \
+  > ~/motogp-dumps/motogp-$(date +%F).archive.gz
+```
+
+Para fazer o restore no clone (motogp-bigdata-mongodb): 
+```bash
+docker exec -i motogp-bigdata-mongodb sh -c 'mongorestore \
+  --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
+  --authenticationDatabase admin --drop --archive --gzip' \
+  < ~/motogp-dumps/motogp-$(date +%F).archive.gz
+```
+
+Confira se as contagens estão iguais em ambos: 
+```bash
+for c in motogp-mongodb motogp-bigdata-mongodb; do
+  docker exec $c sh -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" \
+    --authenticationDatabase admin motogp --eval "db.classification.countDocuments()"'
+done
 ```
 
 ### Dependências Python
