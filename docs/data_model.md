@@ -4,22 +4,22 @@ Este documento descreve como os dados da API do MotoGP PulseLive estão armazena
 
 As informações foram levantadas a partir dos documentos reais do banco (`findOne` e agregações sobre todos os documentos), não da documentação da API. O modelo foi desenhado sobre o **GP da Tailândia de 2025, categoria MotoGP** (1 evento, 8 sessões e 156 classificações), que continua sendo a fonte dos exemplos. Depois, foi conferido na base completa.
 
-### Base atual (07/12/2026)
+### Base atual (08/12/2026)
 
-Temporadas **2002 a 2025**, todas as categorias de cada época (ver [Categorias](#categorias)):
+Temporadas **2002 a 2026**, todas as categorias de cada época (ver [Categorias](#categorias)). A temporada 2026 já está encerrada (`season.current: false`) e foi coletada em MotoGP, Moto2 e Moto3:
 
 | Coleção | Documentos |
 |---|---|
-| `events` | 432 |
-| `sessions` | 8.455 |
-| `classification` | 196.283 |
-| `grid` | 35.181 |
-| `standings` | 2.472 |
-| `teams` | 1.212 |
-| `riders` | 871 |
-| `ingestion_runs` | 136 (78 `success`, 58 `failed`) |
+| `events` | 454 |
+| `sessions` | 8.899 |
+| `classification` | 205.695 |
+| `grid` | 36.828 |
+| `standings` | 2.574 |
+| `teams` | 1.251 |
+| `riders` | 882 |
+| `ingestion_runs` | 139 (81 `success`, 58 `failed`) |
 
-A qualidade dos dados está em `docs/data_quality_report.md`, gerado em 07/12/2026 sobre a base completa (196.283 classificações): 17 regras e nenhuma falha sem explicação (8 ✅ · 2 % · 7 ! · 0 x). O que ainda está em aberto fica em [Pendências](#pendências).
+A qualidade dos dados está em `docs/data_quality_report.md`, gerado em 08/12/2026 sobre a base completa (205.695 classificações): 17 regras e nenhuma falha sem explicação (8 ✅ · 2 % · 7 ! · 0 x). O que ainda está em aberto fica em [Pendências](#pendências).
 
 ## Princípios
 
@@ -84,11 +84,11 @@ O `category.id` da Results API é o mesmo em todas as temporadas. Categorias pre
 
 | Categoria (`category.name`) | `category.id` | Temporadas no banco |
 |---|---|---|
-| `MotoGP™` | `e8c110ad-64aa-4e8e-8a86-f2f152f6a942` | 2002–2025 |
+| `MotoGP™` | `e8c110ad-64aa-4e8e-8a86-f2f152f6a942` | 2002–2026 |
 | `250cc` | `008a50a7-e302-44ba-b468-7e9999324c64` | 2002–2009 |
 | `125cc` | `2391edcb-13be-4389-8627-5a5c3f967e85` | 2002–2011 |
-| `Moto2™` | `549640b8-fd9c-4245-acfd-60e4bc38b25c` | 2010–2025 |
-| `Moto3™` | `954f7e65-2ef2-4423-b949-4961cc603e45` | 2012–2025 |
+| `Moto2™` | `549640b8-fd9c-4245-acfd-60e4bc38b25c` | 2010–2026 |
+| `Moto3™` | `954f7e65-2ef2-4423-b949-4961cc603e45` | 2012–2026 |
 | `MotoE™` | `3bda82ba-0445-440c-9375-cd48d777bd95` | 2019–2025 |
 
 A busca de uma categoria que não existe na temporada falha no `resolve_category_id` (`ValueError: Category ... not found`), e a execução fica registrada como `failed` no `ingestion_runs` sem gravar nada. É a origem da maior parte das 58 execuções com falha.
@@ -146,8 +146,8 @@ Campos ignorados na análise: `event_files` (links para PDFs), `legacy_id` (IDs 
 
 Observações:
 - **`season.current` é um retrato do momento da coleta.** Uma temporada aparece como `true` enquanto está em andamento e `false` depois. Não deve ser usado na análise.
-- **`circuit.id` é estável entre temporadas** (conferido em 07/12/2026, 2002–2025): são 32 circuitos, nenhum `circuit.id` tem mais de um nome, nenhum nome tem mais de um `circuit.id`, e 30 deles aparecem em mais de uma temporada. É a chave para comparar um circuito ao longo dos anos.
-- **Eventos de teste não são gravados.** A coleta descarta os eventos com `test: true` (pré-temporada); nos 432 documentos, `test` é sempre `false`. Em 2025, por exemplo, a API devolve 33 eventos finalizados: 22 GPs e 11 testes.
+- **`circuit.id` é estável entre temporadas** (conferido em 08/12/2026, 2002–2026): são 33 circuitos, nenhum `circuit.id` tem mais de um nome, nenhum nome tem mais de um `circuit.id`, e 31 deles aparecem em mais de uma temporada. Os outros dois aparecem uma vez só: Buddh (2023) e Goiânia (2026). É a chave para comparar um circuito ao longo dos anos.
+- **Eventos de teste não são gravados.** A coleta descarta os eventos com `test: true` (pré-temporada); nos 454 documentos, `test` é sempre `false`. Em 2025, por exemplo, a API devolve 33 eventos finalizados: 22 GPs e 11 testes.
 
 ## Coleção `sessions`
 
@@ -193,29 +193,29 @@ Por isso, o número de documentos de classificação por sessão não é fixo. Q
 
 ### Sessões por época
 
-Conjunto de sessões (`type` + `number`) de um fim de semana, conferido em 07/12/2026 sobre as 8.455 sessões. A tabela mostra os formatos mais comuns; um mesmo ano pode ter mais de um formato (eventos encurtados, sessões canceladas).
+Conjunto de sessões (`type` + `number`) de um fim de semana, conferido em 08/12/2026 sobre as 8.899 sessões. A tabela mostra os formatos mais comuns; um mesmo ano pode ter mais de um formato (eventos encurtados, sessões canceladas).
 
 | Categoria | Temporadas | Sessões |
 |---|---|---|
 | MotoGP | 2002–2004 | `FP1`, `FP2`, `QP1`, `QP2`, `WUP`, `RAC` |
 | MotoGP | 2005–2012 | `FP1`, `FP2`, `FP3`, `QP`, `WUP`, `RAC` (em alguns anos sem `FP3`) |
 | MotoGP | 2013–2022 | `FP1`–`FP4`, `Q1`, `Q2`, `WUP`, `RAC` |
-| MotoGP | 2023–2025 | `FP1`, `PR`, `FP2`, `Q1`, `Q2`, `SPR`, `WUP`, `RAC` (8 eventos de 2023 vêm como `FP`, `P1`, `P2`) |
+| MotoGP | 2023–2026 | `FP1`, `PR`, `FP2`, `Q1`, `Q2`, `SPR`, `WUP`, `RAC` (8 eventos de 2023 vêm como `FP`, `P1`, `P2`) |
 | 250cc / 125cc | 2002–2008 | `FP1`, `FP2`, `QP1`, `QP2`, `WUP`, `RAC` |
 | 250cc / 125cc | 2009–2011 | `FP1`, `FP2`, (`FP3`), `QP`, `WUP`, `RAC` |
 | Moto2 / Moto3 | 2010–2018 | `FP1`, `FP2`, `FP3`, `QP`, `WUP`, `RAC` |
 | Moto2 / Moto3 | 2019–2022 | `FP1`, `FP2`, `FP3`, `Q1`, `Q2`, `WUP`, `RAC` |
 | Moto2 / Moto3 | 2023 | `P1`, `P2`, `P3`, `Q1`, `Q2`, `RAC` |
 | Moto2 / Moto3 | 2024 | `FP`, `P1`, `P2`, `Q1`, `Q2`, `RAC` |
-| Moto2 / Moto3 | 2025 | `FP1`, `FP2`, `PR`, `Q1`, `Q2`, `RAC` |
+| Moto2 / Moto3 | 2025–2026 | `FP1`, `FP2`, `PR`, `Q1`, `Q2`, `RAC` |
 | MotoE | 2019–2021 | `EP`, `FP1`, `FP2`, (`FP3`), `RAC` ou `RAC1` + `RAC2` |
 | MotoE | 2022–2025 | `FP1`/`P1`, `FP2`/`P2`, `Q1`, `Q2`, `RAC1`, `RAC2` |
 
 Observações:
 - **`QP`** é a qualificação única (antes do Q1/Q2, que começa em 2013 na MotoGP e em 2019 na Moto2/Moto3). **`P`** e **`PR`** são os treinos que definem quem vai direto ao Q2. O nome mudou ao longo de 2023; para a análise, os tipos precisam de uma tabela de equivalência.
-- **`RAC` com `number`:** na MotoE, `RAC1` e `RAC2` são as duas corridas do fim de semana. Nas outras categorias, `RAC2` aparece em 22 eventos de 2003 a 2024, ao lado de um `RAC` sem número. No caso conferido (MotoGP GER 2010), é a relargada depois de bandeira vermelha. Por isso, o `session` do standings também pode valer `'RAC2'`.
+- **`RAC` com `number`:** na MotoE, `RAC1` e `RAC2` são as duas corridas do fim de semana. Nas outras categorias, `RAC2` aparece em 25 eventos de 2003 a 2026, ao lado de um `RAC` sem número. No caso conferido (MotoGP GER 2010), é a relargada depois de bandeira vermelha. Por isso, o `session` do standings também pode valer `'RAC2'`.
 - `TTS` aparece uma vez (MotoGP 2019) e `WUP` com `number: 2` também uma vez (MotoGP 2009).
-- **Sessões sem classificação:** a API devolve a sessão, mas a lista `classification` vem vazia. Em 2002–2004, só as corridas (`RAC`) têm classificação, e 52 delas também vêm vazias: todas as da 125cc em 2002 e 2003, as da 125cc em 2004 exceto a do Rio, e mais 2 da MotoGP e 2 da 250cc em 2004. A partir de 2005, são casos isolados: 86 sessões no total, 32 delas em 2005.
+- **Sessões sem classificação:** a API devolve a sessão, mas a lista `classification` vem vazia. Em 2002–2004, só as corridas (`RAC`) têm classificação, e 52 delas também vêm vazias: todas as da 125cc em 2002 e 2003, as da 125cc em 2004 exceto a do Rio, e mais 2 da MotoGP e 2 da 250cc em 2004. A partir de 2005, são casos isolados: 91 sessões no total, 32 delas em 2005. Em 2026, são 5: a corrida (`RAC`) das três categorias e o `WUP` da MotoGP na Austrália, todos `CANCELLED`, e o `WUP` da MotoGP na Indonésia.
 
 ## Coleção `classification`
 
@@ -279,21 +279,21 @@ O `points` da API é a fonte. A tabela posição × pontos serve como regra de v
 
 ### Status
 
-Valores encontrados em 07/12/2026 (196.283 documentos). O `INSTND` tem posição e os demais vêm com `position: null`. A exceção é o `''`, que aparece com e sem posição.
+Valores encontrados em 08/12/2026 (205.695 documentos). O `INSTND` tem posição e os demais vêm com `position: null`. A exceção é o `''`, que aparece com e sem posição.
 
 | `status` | Documentos | Significado |
 |---|---|---|
-| `INSTND` | 185.578 | Classificado. |
-| `OUTSTND` | 8.090 | Não completou (queda, quebra); em treino, não entrou na pista ou caiu cedo. |
-| `OUTOFTIME` | 1.370 | Melhor volta acima de 105% da melhor volta da sessão. **Tem `best_lap`**, apesar de não ter posição. |
-| `NOTFINISHFIRST` | 700 | Não largou ou não completou a 1ª volta. Em geral sem `time`. |
-| `DISQUALIFIED` | 206 | Desclassificado. Pode ter `best_lap`. |
-| `NOTSTARTED` | 123 | Não largou. |
-| `NOTONRESTARTGRID` | 104 | Não voltou ao grid da relargada depois de bandeira vermelha. |
+| `INSTND` | 194.531 | Classificado. |
+| `OUTSTND` | 8.465 | Não completou (queda, quebra); em treino, não entrou na pista ou caiu cedo. |
+| `OUTOFTIME` | 1.372 | Melhor volta acima de 105% da melhor volta da sessão. **Tem `best_lap`**, apesar de não ter posição. |
+| `NOTFINISHFIRST` | 746 | Não largou ou não completou a 1ª volta. Em geral sem `time`. |
+| `DISQUALIFIED` | 215 | Desclassificado. Pode ter `best_lap`. |
+| `NOTSTARTED` | 134 | Não largou. |
+| `NOTONRESTARTGRID` | 118 | Não voltou ao grid da relargada depois de bandeira vermelha. |
 | `''` | 53 | Lacuna da fonte (ver [Anomalias da fonte](#anomalias-da-fonte)). |
 | `EXCLUDED` | 26 | Excluído do resultado. |
 | `FINISHEDTHRUPITS` | 17 | Terminou pelo pit lane. |
-| `OUTOFLAPS` | 13 | Completou menos de 75% das voltas. |
+| `OUTOFLAPS` | 15 | Completou menos de 75% das voltas. |
 | `WILLNOTSTART` | 3 | Nem começou a corrida. |
 
 As listas usadas pelo `validate` ficam em `validation.py` (`KNOWN_STATUS`, `UNCLASSIFIED_STATUS`, `NO_TIME_STATUS`, `LAP_WITHOUT_POSITION_STATUS`).
@@ -313,7 +313,7 @@ O `OUTSTND` não informa o motivo (queda ou quebra); os outros status de não cl
 
 O `gap.first` `'0.000'` também aparece em pilotos **classificados** fora do P1, e nesses casos o valor é real:
 - **Levou volta:** em corrida, o `gap.lap` diferente de `'0'` indica voltas atrás do vencedor, e o `gap.first` fica `'0.000'`.
-- **Empate exato:** o desempate é pela segunda melhor volta, então um P2 pode ter `'0.000'` (Acosta × Bezzecchi, MotoGP ITA FP1 2025, os dois com `01:46.199`). Há 21 casos na base.
+- **Empate exato:** o desempate é pela segunda melhor volta, então um P2 pode ter `'0.000'` (Acosta × Bezzecchi, MotoGP ITA FP1 2025, os dois com `01:46.199`; Bagnaia × Zarco, MotoGP AUT Q1 2026, os dois com `01:28.753`). Há 22 casos na base.
 
 ### Anomalias da fonte
 
@@ -326,7 +326,7 @@ Casos em que a API devolve dado faltante ou errado, conferidos com resultados pu
 | 125cc, 2002 a 2004 | Classificação vazia em todas as sessões, inclusive nas corridas. A exceção é a corrida do Rio em 2004 (32 documentos). Para essas temporadas, a 125cc só tem grid e standings. |
 | Moto3 POR 2023, Q2 | Empate em `01:47.606`: os dois pilotos recebem P11 e a P12 fica vaga. |
 | Moto2 MAL 2011, corrida | Piloto `EXCLUDED` depois da corrida; a P23 fica vaga. |
-| Moto2 THA 2022 e 2024, corrida | `NOTFINISHFIRST` com tempo parcial registrado (Beaubier, Aldeguer, Arbolino). |
+| Moto2 THA 2022 e 2024, Moto2 POR 2026 e Moto3 HUN 2026, corrida | `NOTFINISHFIRST` com tempo parcial registrado (Beaubier, Aldeguer, Arbolino, Rueda, Moodley, Pini). |
 | Moto2 AUS 2012, corrida | Classificados sem `time`. |
 
 Por causa dos casos de POR 2023 e MAL 2011, a sequência de posições de uma sessão não é sempre 1..N sem lacunas.
@@ -405,8 +405,8 @@ Esse `id` **não é um identificador da API** e não deve ser usado para consult
 
 - O grid é do **evento**, não de uma sessão: não tem `session_id`. Ele é coletado mesmo quando a retomada pula todas as sessões do evento.
 - MotoGP 2025: 485 documentos em 22 eventos, de 20 a 24 pilotos por evento (substitutos e wildcards). Em todos os eventos, a maior `qualifying_position` é igual ao número de pilotos.
-- Base completa: 35.181 documentos, de 15 a 22 eventos por temporada. O grid existe **desde 2002**, inclusive nas temporadas em que a classificação dos treinos vem vazia, e é a única fonte de qualificação de 2002 a 2004.
-- **O grid não garante que o piloto largou.** Na MotoGP 2025, há 10 casos de piloto × evento que estão no grid mas não aparecem na classificação da `RAC` daquele evento (provavelmente pilotos que não largaram). Na base completa, são de 0 a 122 casos por temporada a partir de 2005 (19 em 2025, nas 4 categorias). De 2002 a 2004, são centenas por ano (249 em 2002, todos da 125cc), porque várias corridas vêm sem classificação. Na análise "grid × chegada", esses pilotos precisam ser tratados à parte.
+- Base completa: 36.828 documentos, de 15 a 22 eventos por temporada. O grid existe **desde 2002**, inclusive nas temporadas em que a classificação dos treinos vem vazia, e é a única fonte de qualificação de 2002 a 2004.
+- **O grid não garante que o piloto largou.** Na MotoGP 2025, há 10 casos de piloto × evento que estão no grid mas não aparecem na classificação da `RAC` daquele evento (provavelmente pilotos que não largaram). Na base completa, são de 0 a 122 casos por temporada a partir de 2005 (19 em 2025, nas 4 categorias; 85 em 2026, dos quais 71 são da Austrália, onde as corridas foram canceladas). De 2002 a 2004, são centenas por ano (249 em 2002, todos da 125cc), porque várias corridas vêm sem classificação. Na análise "grid × chegada", esses pilotos precisam ser tratados à parte.
 - O nome do campo é `qualifying_position`. Falta conferir se ele já inclui punições de grid (largar algumas posições atrás) ou se é a posição bruta da qualificação.
 
 ## Coleção `standings`
@@ -442,16 +442,16 @@ Campos acrescentados pela ingestão: `season_year`, `category_id` e `rider_id` (
 
 ### Cobertura por época
 
-Conferido em 07/12/2026 (2.472 documentos):
+Conferido em 08/12/2026 (2.574 documentos):
 
 | Temporadas | O que vem `null` |
 |---|---|
 | 2002–2005 | `team_name`, `rider.number`, `race_wins`, `podiums`, `last_positions`, `sprint_*` (todos os pilotos). O `points` vem preenchido. |
 | 2006–2022 | Só os `sprint_*` (não havia Sprint) e casos isolados. Exceção: em 2022, `race_wins` e `last_positions` vêm `null` para 97 dos 140 pilotos. |
 | 2023–2024 | `sprint_wins`, `sprint_podiums` e `sprint_last_positions` em **todos** os pilotos, apesar de ter havido Sprints. |
-| 2025 | Os `sprint_*` vêm preenchidos só na MotoGP (a única categoria com Sprint). |
+| 2025–2026 | Os `sprint_*` vêm preenchidos só na MotoGP (a única categoria com Sprint). |
 
-Os `sprint_*` só são confiáveis na MotoGP 2025. Para as outras temporadas, as vitórias e pódios em Sprint precisam ser calculados a partir da `classification`.
+Os `sprint_*` só são confiáveis na MotoGP de 2025 e 2026. Para as outras temporadas, as vitórias e pódios em Sprint precisam ser calculados a partir da `classification`.
 
 **O standings não existe para 250cc e 125cc em 2004:** o v2 responde 404 para essas duas categorias. Como o standings é coletado depois do grid, essas execuções gravaram eventos, sessões, classificação e grid e pararam antes de `teams` e `riders` (ver [Pendências](#pendências)). Em 2002 e 2003, o standings existe nas três categorias.
 
@@ -464,7 +464,7 @@ A API devolve só a classificação **no momento da consulta**, e o upsert sobre
 
 ### Conferência com a classificação
 
-Em 10/11/2026, na MotoGP 2025: para os 29 pilotos do standings, o `points` é **exatamente igual** à soma dos `points` da `classification` (`SPR` + `RAC`) do mesmo `rider_id`. Marc Márquez 545, Álex Márquez 467, Bezzecchi 353.
+Em 10/11/2026, na MotoGP 2025: para os 29 pilotos do standings, o `points` é **exatamente igual** à soma dos `points` da `classification` (`SPR` + `RAC`) do mesmo `rider_id`. Marc Márquez 545, Álex Márquez 467, Bezzecchi 353. Em 08/12/2026, o mesmo vale para os 33 pilotos da MotoGP 2026 (Marc Márquez 459, Bezzecchi 419, Martín 416).
 
 ## Coleção `teams`
 
@@ -507,7 +507,7 @@ O `category_id` é o da **Results** API, para manter o mesmo valor do campo nas 
 - **Um piloto pode aparecer em mais de uma equipe:** Nakagami em 3 (Honda HRC Castrol, Honda LCR e HRC Test Team) e Pol Espargaró em 2. O elenco lista todas as inscrições da temporada, inclusive substitutos, wildcards e pilotos de teste.
 - **Os perfis embutidos são de hoje.** O `current_career_step` dos pilotos do elenco é de 2025 ou 2026 conforme o piloto, e não da temporada consultada. A equipe de cada corrida vem de `classification.team`.
 - **Elencos antigos incompletos:** em 2004, o `/teams` traz 11 equipes e 18 pilotos, contra 29 pilotos no standings daquele ano. Em 2002, são 6 equipes e 12 pilotos na MotoGP (27 no standings), 7 e 10 na 250cc (36) e 10 e 13 na 125cc (37). A partir de 2005, a cobertura fica estável: de 45 a 73 equipes e de 73 a 130 pilotos por temporada, somando as categorias. Antes de usar `teams` numa temporada antiga, é preciso comparar o elenco com os pilotos da classificação.
-- Base completa: 1.212 documentos (2002–2025). Em 2004 só há equipes da MotoGP (ver [standings](#cobertura-por-época)).
+- Base completa: 1.251 documentos (2002–2026). Em 2004 só há equipes da MotoGP (ver [standings](#cobertura-por-época)).
 - Como o standings, é um **retrato**: o upsert sobrescreve o elenco a cada execução.
 
 ## Coleção `riders`
@@ -518,7 +518,7 @@ Um documento por piloto: o perfil completo da **Broadcast API**, `GET /riders/{i
 
 - `_id` = `id` = UUID do piloto na Broadcast. **Não é o `rider.id` da Results.**
 - A ligação é `classification.rider.riders_api_uuid` → `riders._id`. Conferido em 10/11/2026: os 29 `_id` são exatamente os `riders_api_uuid` distintos da classificação de 2025.
-- Base completa (07/12/2026): 871 perfis para 882 `riders_api_uuid` distintos na classificação. Nenhum documento da classificação vem sem `rider.id` ou `riders_api_uuid`. Os 11 sem perfil são pilotos que só aparecem em 2004 (Talmacsi, Borsoi, Lucchi e outros), das execuções de 250cc e 125cc que pararam no standings antes de chegar aos `riders`.
+- Base completa (08/12/2026): 882 perfis para 893 `riders_api_uuid` distintos na classificação. Nenhum documento da classificação vem sem `rider.id` ou `riders_api_uuid`. Os 11 sem perfil são pilotos que só aparecem em 2004 (Talmacsi, Borsoi, Lucchi e outros), das execuções de 250cc e 125cc que pararam no standings antes de chegar aos `riders`.
 - Como a lista de pilotos vem da classificação, uma categoria sem classificação não coleta nenhum perfil: na 125cc de 2002 e 2003, o passo `riders` recebeu 0 pilotos. Os pilotos dessas temporadas só aparecem no grid, no standings e no elenco do `teams`.
 - O `legacy_id` também coincide entre as duas APIs (Marc Márquez: 7444).
 
@@ -544,7 +544,7 @@ Cada entrada tem `{id, season, number, sponsored_team, team, category, type, in_
 
 - De 7 a 24 entradas por piloto em 2025, incluindo a **temporada seguinte** (2026), quando já anunciada.
 - **Mais de uma entrada por temporada é possível:** na MotoGP 2025, Nakagami tem 3 e Pol Espargaró tem 2; os outros 27 pilotos têm 1.
-- `type`: na base completa (871 pilotos, 3.329 entradas), `Official` (348), `Substitute` (117), `Wildcard` (48) e `Test` (7). Nas outras **2.809 (84%) vem `null`**, principalmente nas temporadas antigas. O campo distingue wildcard e substituto só em parte da carreira, por isso não substitui a lista de inscritos de cada evento.
+- `type`: na base completa (882 pilotos, 3.342 entradas), `Official` (353), `Substitute` (125), `Wildcard` (48) e `Test` (7). Nas outras **2.809 (84%) vem `null`**, principalmente nas temporadas antigas. O campo distingue wildcard e substituto só em parte da carreira, por isso não substitui a lista de inscritos de cada evento.
 - **O `career` é a inscrição, não a equipe de cada corrida.** Para os pares piloto × equipe da classificação de 2025, 28 de 34 batem pelo nome com o `career` daquele ano. Das 6 diferenças, 4 são só de grafia (`Monster Energy Yamaha MotoGP Team` × `Monster Energy Yamaha MotoGP™`; `Trackhouse MotoGP Team` × `Trackhouse MotoGP™ Team`) e 2 são substitutos: Aleix Espargaró correu pela Honda HRC Castrol e Augusto Fernández pela Prima Pramac, mas o `career` só os lista na HRC Test Team e na Yamaha Factory Racing Team. A equipe de cada corrida vem sempre de `classification.team`.
 
 ### Cuidados para a análise
@@ -561,9 +561,9 @@ Cada entrada tem `{id, season, number, sponsored_team, team, category, type, in_
 | Datas | `date_start`/`date_end`: string `'AAAA-MM-DD'` | `date`: string ISO com fuso | — | — |
 | Equipe | — | — | `team`: objeto | `team_name`: string |
 
-Comparar `2025` com `'2025'` não gera erro no MongoDB: a consulta ou o `$lookup` simplesmente não encontra nada. Filtros por ano devem usar sempre o tipo de cada coleção, ou o valor convertido na camada analítica. Conferido em 07/12/2026: `sessions.event.season` é string nas 8.455 sessões, e `events.season.year` é int nos 432 eventos.
+Comparar `2025` com `'2025'` não gera erro no MongoDB: a consulta ou o `$lookup` simplesmente não encontra nada. Filtros por ano devem usar sempre o tipo de cada coleção, ou o valor convertido na camada analítica. Conferido em 08/12/2026: `sessions.event.season` é string nas 8.899 sessões, e `events.season.year` é int nos 454 eventos.
 
-Números de velocidade (`top_speed`, `average_speed`) às vezes vêm como `int` (valor redondo) e às vezes como `double`: na base completa, 18.225 `top_speed` e 4.827 `average_speed` são `int`. Em validação com `$jsonSchema`, o tipo correto é `bsonType: "number"`.
+Números de velocidade (`top_speed`, `average_speed`) às vezes vêm como `int` (valor redondo) e às vezes como `double`: na base completa, 19.022 `top_speed` e 5.123 `average_speed` são `int`. Em validação com `$jsonSchema`, o tipo correto é `bsonType: "number"`.
 
 ## Padrões de modelagem observados
 
@@ -614,7 +614,7 @@ Ainda não implementadas; descritas no plano de ação.
 
 | Entidade | Results API | Broadcast API | Como ligar |
 |---|---|---|---|
-| Categoria MotoGP | `e8c110ad-64aa-4e8e-8a86-f2f152f6a942` (o mesmo de 2002 a 2025; ver [Categorias](#categorias)) | `737ab122-76e1-4081-bedb-334caaa18c70` (`GET /categories?seasonYear=`) | Nome normalizado (sem `™`). O `legacy_id` coincide nas categorias atuais (3), mas a 500cc vem com -1 na Broadcast |
+| Categoria MotoGP | `e8c110ad-64aa-4e8e-8a86-f2f152f6a942` (o mesmo de 2002 a 2026; ver [Categorias](#categorias)) | `737ab122-76e1-4081-bedb-334caaa18c70` (`GET /categories?seasonYear=`) | Nome normalizado (sem `™`). O `legacy_id` coincide nas categorias atuais (3), mas a 500cc vem com -1 na Broadcast |
 | Equipe Ducati Lenovo | Um `team.id` por piloto e por temporada (2025: `4728a8ee...`/legacy 24 para Márquez, `c069c64a...`/legacy 19 para Bagnaia) | `892fff2f-7402-4fbd-99fb-5fd567d8a80c` (legacy 15, o mesmo em 2024 e 2025) | Sem ligação direta: nem `id`, nem `legacy_id`, nem o nome batem sempre (`CASTROL Honda LCR` × `Honda LCR`). Caminho indireto: piloto → `riders.career[]` (temporada) → `team.id` → `teams.team_id` |
 | Piloto | `rider.id` | `id` = `rider.riders_api_uuid` da classificação | `riders_api_uuid` |
 | Temporada | Um UUID por ano (2004: `6c0e0734...`, 2024: `dd12382e...`, 2025: `ae6c6f0d...`) | — | — |
@@ -636,7 +636,7 @@ Cuidados com a Broadcast API:
 | `team` nas sessões antigas | `null` em toda a classificação de 2002–2004 e em 2 corridas de 2005; preenchido a partir de 2006. | [Equipe](#equipe-team) |
 | Cobertura do `/teams` | Incompleta em 2002 e 2004; estável a partir de 2005. | [`teams`](#coleção-teams) |
 | Campos nulos no standings | Mapeados por época; `sprint_*` só confiáveis na MotoGP 2025. | [Cobertura por época](#cobertura-por-época) |
-| ID do circuito | `circuit.id` é estável entre temporadas (32 circuitos, 2002–2025). | [`events`](#coleção-events) |
+| ID do circuito | `circuit.id` é estável entre temporadas (33 circuitos, 2002–2026). | [`events`](#coleção-events) |
 | `points` nas temporadas antigas | Presente nas corridas desde 2002, mas **zerado de 2002 a 2004**; preenchido a partir de 2005. | [Pontos](#pontos) |
 | `type`/`number` em outras épocas e categorias | Mapeados (`QP`, `P`, `EP`, `TTS`, `RAC1`/`RAC2` etc.). | [Sessões por época](#sessões-por-época) |
 | Outros valores de `status` | 10 status além do `INSTND`, mais o `''` da lacuna de 2003. | [Status](#status) |
@@ -649,5 +649,5 @@ Cuidados com a Broadcast API:
 - **Pontos de 2002 a 2004:** decidir se vêm do standings (só o total da temporada) ou se são recalculados pela tabela de pontos da época a partir da `position`.
 - **Equivalência dos tipos de sessão:** definir na camada analítica como `QP`, `Q1`/`Q2`, `P`/`PR`/`FP` e `RAC`/`RAC2` se correspondem entre épocas, e confirmar se todo `RAC2` fora da MotoE é relargada (só o GER 2010 foi conferido).
 - **2004, 250cc e 125cc:** o standings v2 responde 404, e por isso essas execuções não chegaram a `teams` e `riders` (11 pilotos sem perfil). A 125cc de 2004 também tem pouca classificação (32 documentos, só a corrida do Rio). Falta decidir se vale coletar `teams`/`riders` à parte para essas categorias.
-- **Grid:** conferir se a `qualifying_position` já inclui punições de grid, e investigar os casos de piloto no grid sem classificação na `RAC` (19 em 2025).
+- **Grid:** conferir se a `qualifying_position` já inclui punições de grid, e investigar os casos de piloto no grid sem classificação na `RAC` (19 em 2025; 14 em 2026, sem contar a Austrália, onde as corridas foram canceladas).
 - **Metadados:** o `_ingested_at` não registra quando o documento foi alterado pela última vez (ver [Metadados de ingestão](#metadados-de-ingestão)).

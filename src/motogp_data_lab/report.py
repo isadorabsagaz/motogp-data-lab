@@ -15,6 +15,7 @@ EXPLANATIONS = {
             "OUTOFTIME (melhor volta acima de 105% da melhor volta da sessão), NOTONRESTARTGRID (não reiniciou a corrida), "
             "WILLNOTSTART (nem começou a corrida)."
             "A regra position_status_consistency confirma que toda posição nula tem um desses status."
+            " "
         ),
     },
     "best_lap_completeness": {
@@ -24,11 +25,12 @@ EXPLANATIONS = {
             "vêm com best_lap.time vazio (''). "
             "A regra position_best_lap_consistency confirma que sem posição equivale a sem melhor volta."
             "OUTOFTIME é a exceção: ele não tem posição, mas tem melhor volta."
+            " "
         ),
     },
     "gap_zero_consistency": {
         "scope": "geral",
-        "expected_failures": 21,
+        "expected_failures": 22,
         "explanation": (
             "Empate exato entre pilotos. O desempate é pela segunda melhor volta, então o gap '0.000' de um P2 é real."
             "Acosta, MotoGP ITA FP1 2025, empatado com Bezzecchi (P1), os dois com 01:46.199;"
@@ -36,25 +38,29 @@ EXPLANATIONS = {
             "Canet, Moto2 GER Q1 2023, P2 com gap 0.000;"
             "Guevara, Moto3 ITA RAC 2022, P2 com gap 0.000;"
             "outros..."
+            " "
         ),
     },
     "race_time_status_consistency": {
-        "scope": "Moto2 THA 2022 e 2024, 2003 POR + 2012 AUS Moto2",
-        "expected_failures": 86,
+        "scope": "Moto2 e Moto3 THA 2022 e 2024, 2026 POR Moto2 + 2026 HUN Moto3 | 2003 POR + 2012 AUS Moto2",
+        "expected_failures": 89,
         "explanation": (
-            "1. Status NOTFINISHFIRST (não completou a 1ª volta) com tempo parcial registrado: "
-            "Beaubier (2022, 00:57.951), Aldeguer (2024, 00:50.985) e Arbolino (2024, 00:50.683). "
+            "1. Status NOTFINISHFIRST (não completou a 1ª volta) com tempo parcial da primeira volta registrado: "
+            "Beaubier (2022, 00:57.951), Aldeguer (2024, 00:50.985), Arbolino (2024, 00:50.683), "
+            " Rueda (Moto2 POR 2026, 01:25.426), Moodley (Moto3 HUN 2026, 00:37.279) e Pini (Moto3 HUN 2026, 00:18.041)."
             "Pelo padrão, NOTFINISHFIRST vem sem tempo. Dado real, não bug de coleta."
             "2. Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes: "
             " 'status': '', 'total_laps': 0, 'time': '', 'position': null"
-            "A mesma lacuna explica falhas em known_status, position_status_consistency e gap_zero_consistency"
+            "A mesma lacuna explica falhas em known_status, position_status_consistency e gap_zero_consistency. "
+            " "
         ),
     },
     "position_best_lap_consistency": {
         "scope": "Moto2",
         "expected_failures": 1,
         "explanation": (
-            "Xabi Zurutuza não retornou ao grid de relargada depois da bandeira vermelha, ficando com status NOTONRESTARTGRID"
+            "Xabi Zurutuza não retornou ao grid de relargada depois da bandeira vermelha, ficando com status NOTONRESTARTGRID."
+            " "
         ),
     },
     "position_sequence": {
@@ -63,7 +69,8 @@ EXPLANATIONS = {
         "explanation": (
             "1. Ricardo Rossi e Kaito Toba fizeram o mesmo tempo (01:47.606), mas a API deu P11 para ambos e pulou a P12 na Moto3 POR Q2 2023"
             "Empate diferente do caso conhecido de gap_zero_consistency; Não houve critério de desempate; "
-            "2. Yonny Hernández EXCLUDED depois do término da corrida, deixando a P23 vaga na 2011 MAL Moto2 RAC"
+            "2. Yonny Hernández EXCLUDED depois do término da corrida, deixando a P23 vaga na 2011 MAL Moto2 RAC."
+            " "
         ),
     },
     "gap_lap_format": {
@@ -74,7 +81,8 @@ EXPLANATIONS = {
             "Apesar de os dados existirem na internet, a API retornou o dado errado: "
             " 'lap': '-2' "
             "Pilotos: Joan Olive ficou em 8º na corrida, Aleix Espargaró ficou em 14º e Raffaele de Rosa realmente não terminou pois sofreu acidente; "
-            "Além disso, race_time_format passa porque o formato do tempo está certo, mas o valor (01:48.817) não faz sentido"
+            "Além disso, race_time_format passa porque o formato do tempo está certo, mas o valor (01:48.817) não faz sentido."
+            " "
         ),
     },
     "known_status": {
@@ -83,7 +91,8 @@ EXPLANATIONS = {
         "explanation": (
             "Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes: "
             " 'status': '', 'total_laps': 0, 'time': '' "
-            "A mesma lacuna explica falhas em position_status_consistency, race_time_status_consistency e gap_zero_consistency"
+            "A mesma lacuna explica falhas em position_status_consistency, race_time_status_consistency e gap_zero_consistency."
+            " "
         ),
     },
     "position_status_consistency": {
@@ -92,14 +101,16 @@ EXPLANATIONS = {
         "explanation": (
             "Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes: "
             " 'status': '', 'total_laps': 0, 'time': '', 'position': null"
-            "A mesma lacuna explica falhas em known_status, race_time_status_consistency e gap_zero_consistency"
+            "A mesma lacuna explica falhas em known_status, race_time_status_consistency e gap_zero_consistency."
+            " "
         ),
     },
     "riders_per_session_consistency": {
         "scope": "2010 GER MotoGP RAC2",
         "expected_failures": 1,
         "explanation": (
-            "Houve bandeira vermelha e apenas 17 pilotos relargaram. Desses, somente 12 terminaram a corrida"
+            "Houve bandeira vermelha e apenas 17 pilotos relargaram. Desses, somente 12 terminaram a corrida."
+            " "
         ),
     },
 }

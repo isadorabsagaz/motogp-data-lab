@@ -138,21 +138,30 @@ motogp-data-lab/
 
 ## Dados coletados
 
-**Escopo atual:** temporadas 2022–2025 × categorias MotoGP, Moto2, Moto3 e MotoE.
+**Escopo atual:** temporadas 2002–2026 (era MotoGP), com todas as categorias de cada época:
+
+| Categoria | Temporadas |
+|---|---|
+| MotoGP | 2002–2026 |
+| 250cc | 2002–2009 |
+| 125cc | 2002–2011 |
+| Moto2 | 2010–2026 |
+| Moto3 | 2012–2026 |
+| MotoE | 2019–2025 |
 
 | Coleção | Documentos |
 |---|---|
-| `classification` | 40.803 |
-| `grid` | 7.018 |
-| `sessions` | 1.852 |
-| `standings` | 532 |
-| `riders` | 210 |
-| `teams` | 209 |
-| `events` | 82 |
+| `classification` | 205.695 |
+| `grid` | 36.828 |
+| `sessions` | 8.899 |
+| `standings` | 2.574 |
+| `teams` | 1.251 |
+| `riders` | 882 |
+| `events` | 454 |
 
-Cerca de 66 MB de dados (19,5 MB em disco, com compressão). Cada temporada × categoria leva ~1 minuto de coleta (~200 requisições). A validação mais recente não tem falhas desconhecidas: os casos fora do padrão foram investigados e são dados reais da API (ver `docs/data_quality_report.md`).
+Cerca de 317 MB de dados (77 MB em disco, com compressão). Cada temporada × categoria leva ~1 minuto de coleta (~200 requisições). A validação mais recente (08/12/2026) não tem falhas desconhecidas: os casos fora do padrão foram investigados e são dados reais da API (ver `docs/data_quality_report.md`). As particularidades de cada época estão em `docs/data_model.md`.
 
-**Próximo passo:** ampliar a coleta a partir de 2002, início da era MotoGP (categorias MotoGP, 250cc e 125cc até 2009).
+**Próximo passo:** análise exploratória (etapa 3).
 
 ## Plano de desenvolvimento
 
@@ -191,7 +200,7 @@ Cerca de 66 MB de dados (19,5 MB em disco, com compressão). Cada temporada × c
 
 ### 4. Expandir a coleta histórica
 
-**Status:** em andamento. Coletadas as temporadas 2022–2025 nas 4 categorias atuais; próxima etapa a partir de 2002.
+**Status:** concluída para 2002–2026, todas as categorias de cada época. Novas temporadas entram com a mesma coleta.
 
 - Expandir do GP da Tailândia para os demais eventos de 2025.
 - Avaliar a inclusão de outras temporadas e categorias.

@@ -1,6 +1,6 @@
 # Relatório de qualidade de dados (Validação)
 
-Base de dados: `motogp` | Gerado em: `07-12-2026 19:07:47` UTC
+Base de dados: `motogp` | Gerado em: `08-12-2026 09:53:02` UTC
 
 Resumo: 8 ✅ · 2 % · 7 ! · 0 x (17 regras)
 
@@ -13,31 +13,31 @@ Legenda:
 
 | Regra | Dimensão | Total | Falhas | Status |
 |---|---|---|---|---|
-| `classification_unique_session_rider` | `uniqueness` | `196283` | `0` | `✅` |
-| `classification_session_ref` | `referential_integrity` | `196283` | `0` | `✅` |
-| `session_event_ref` | `referential_integrity` | `8455` | `0` | `✅` |
-| `best_lap_completeness` | `completeness` | `159690` | `1747` | `%` |
-| `position_completeness` | `completeness` | `196283` | `10660` | `%` |
-| `gap_completeness` | `completeness` | `196283` | `0` | `✅` |
-| `position_sequence` | `validity` | `7597` | `2` | `!` |
-| `best_lap_time_format` | `validity` | `157943` | `0` | `✅` |
-| `race_time_format` | `validity` | `35335` | `0` | `✅` |
-| `gap_first_format` | `validity` | `196283` | `0` | `✅` |
-| `gap_lap_format` | `validity` | `36593` | `3` | `!` |
-| `known_status` | `validity` | `196283` | `53` | `!` |
-| `position_status_consistency` | `consistency` | `196283` | `8` | `!` |
-| `position_best_lap_consistency` | `consistency` | `159690` | `0` | `✅` |
-| `race_time_status_consistency` | `consistency` | `36593` | `86` | `!` |
-| `gap_zero_consistency` | `consistency` | `196283` | `21` | `!` |
-| `riders_per_session_consistency` | `consistency` | `6523` | `1` | `!` |
+| `classification_unique_session_rider` | `uniqueness` | `205695` | `0` | `✅` |
+| `classification_session_ref` | `referential_integrity` | `205695` | `0` | `✅` |
+| `session_event_ref` | `referential_integrity` | `8899` | `0` | `✅` |
+| `best_lap_completeness` | `completeness` | `166965` | `1850` | `%` |
+| `position_completeness` | `completeness` | `205695` | `11119` | `%` |
+| `gap_completeness` | `completeness` | `205695` | `0` | `✅` |
+| `position_sequence` | `validity` | `8036` | `2` | `!` |
+| `best_lap_time_format` | `validity` | `165115` | `0` | `✅` |
+| `race_time_format` | `validity` | `37398` | `0` | `✅` |
+| `gap_first_format` | `validity` | `205695` | `0` | `✅` |
+| `gap_lap_format` | `validity` | `38730` | `3` | `!` |
+| `known_status` | `validity` | `205695` | `53` | `!` |
+| `position_status_consistency` | `consistency` | `205695` | `8` | `!` |
+| `position_best_lap_consistency` | `consistency` | `166965` | `0` | `✅` |
+| `race_time_status_consistency` | `consistency` | `38730` | `89` | `!` |
+| `gap_zero_consistency` | `consistency` | `205695` | `22` | `!` |
+| `riders_per_session_consistency` | `consistency` | `6830` | `1` | `!` |
 
 ## `best_lap_completeness` %
 
-1747 falha(s) em 159690 (1.09%).
+1850 falha(s) em 166965 (1.11%).
 
 **Métrica de completude:** o valor é informado sem julgamento.
 
-**O que significa (geral):** Pilotos de treino/qualificação sem posição (não entraram na pista ou não completaram volta) vêm com best_lap.time vazio (''). A regra position_best_lap_consistency confirma que sem posição equivale a sem melhor volta.OUTOFTIME é a exceção: ele não tem posição, mas tem melhor volta.
+**O que significa (geral):** Pilotos de treino/qualificação sem posição (não entraram na pista ou não completaram volta) vêm com best_lap.time vazio (''). A regra position_best_lap_consistency confirma que sem posição equivale a sem melhor volta.OUTOFTIME é a exceção: ele não tem posição, mas tem melhor volta. 
 
 Exemplos:
 
@@ -113,11 +113,11 @@ Exemplos:
 
 ## `position_completeness` %
 
-10660 falha(s) em 196283 (5.43%).
+11119 falha(s) em 205695 (5.41%).
 
 **Métrica de completude:** o valor é informado sem julgamento.
 
-**O que significa (geral):** Pilotos sem posição não foram classificados: status OUTSTND (não completou), NOTFINISHFIRST (não largou ou não completou a 1ª volta), NOTSTARTED (não largou), DISQUALIFIED (desclassificado), OUTOFLAPS (completou menos de 75% das voltas), OUTOFTIME (melhor volta acima de 105% da melhor volta da sessão), NOTONRESTARTGRID (não reiniciou a corrida), WILLNOTSTART (nem começou a corrida).A regra position_status_consistency confirma que toda posição nula tem um desses status.
+**O que significa (geral):** Pilotos sem posição não foram classificados: status OUTSTND (não completou), NOTFINISHFIRST (não largou ou não completou a 1ª volta), NOTSTARTED (não largou), DISQUALIFIED (desclassificado), OUTOFLAPS (completou menos de 75% das voltas), OUTOFTIME (melhor volta acima de 105% da melhor volta da sessão), NOTONRESTARTGRID (não reiniciou a corrida), WILLNOTSTART (nem começou a corrida).A regra position_status_consistency confirma que toda posição nula tem um desses status. 
 
 Exemplos:
 
@@ -183,36 +183,36 @@ Exemplos:
 
 ## `position_sequence` !
 
-2 falha(s) em 7597.
+2 falha(s) em 8036.
 
-**Explicação (Moto3, Moto2):** 1. Ricardo Rossi e Kaito Toba fizeram o mesmo tempo (01:47.606), mas a API deu P11 para ambos e pulou a P12 na Moto3 POR Q2 2023Empate diferente do caso conhecido de gap_zero_consistency; Não houve critério de desempate; 2. Yonny Hernández EXCLUDED depois do término da corrida, deixando a P23 vaga na 2011 MAL Moto2 RAC
+**Explicação (Moto3, Moto2):** 1. Ricardo Rossi e Kaito Toba fizeram o mesmo tempo (01:47.606), mas a API deu P11 para ambos e pulou a P12 na Moto3 POR Q2 2023Empate diferente do caso conhecido de gap_zero_consistency; Não houve critério de desempate; 2. Yonny Hernández EXCLUDED depois do término da corrida, deixando a P23 vaga na 2011 MAL Moto2 RAC. 
 
 Exemplos:
 
 ```json
 [
   {
-    "_id": "2480a41c-f61c-4dd5-8e4e-b4963aafa959",
-    "n": 18,
-    "min": 1,
-    "max": 18,
-    "n_distinct": 17
-  },
-  {
     "_id": "1d40ad47-89f0-4b75-a3e7-a7cd419cd5a5",
     "n": 23,
     "min": 1,
     "max": 24,
     "n_distinct": 23
+  },
+  {
+    "_id": "2480a41c-f61c-4dd5-8e4e-b4963aafa959",
+    "n": 18,
+    "min": 1,
+    "max": 18,
+    "n_distinct": 17
   }
 ]
 ```
 
 ## `gap_lap_format` !
 
-3 falha(s) em 36593.
+3 falha(s) em 38730.
 
-**Explicação (2005 SPA 125cc RAC):** CASO DE VERACIDADE!Apesar de os dados existirem na internet, a API retornou o dado errado:  'lap': '-2' Pilotos: Joan Olive ficou em 8º na corrida, Aleix Espargaró ficou em 14º e Raffaele de Rosa realmente não terminou pois sofreu acidente; Além disso, race_time_format passa porque o formato do tempo está certo, mas o valor (01:48.817) não faz sentido
+**Explicação (2005 SPA 125cc RAC):** CASO DE VERACIDADE!Apesar de os dados existirem na internet, a API retornou o dado errado:  'lap': '-2' Pilotos: Joan Olive ficou em 8º na corrida, Aleix Espargaró ficou em 14º e Raffaele de Rosa realmente não terminou pois sofreu acidente; Além disso, race_time_format passa porque o formato do tempo está certo, mas o valor (01:48.817) não faz sentido. 
 
 Exemplos:
 
@@ -253,9 +253,9 @@ Exemplos:
 
 ## `known_status` !
 
-53 falha(s) em 196283.
+53 falha(s) em 205695.
 
-**Explicação (2003 POR MotoGP (24) + 250cc (29)):** Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes:  'status': '', 'total_laps': 0, 'time': '' A mesma lacuna explica falhas em position_status_consistency, race_time_status_consistency e gap_zero_consistency
+**Explicação (2003 POR MotoGP (24) + 250cc (29)):** Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes:  'status': '', 'total_laps': 0, 'time': '' A mesma lacuna explica falhas em position_status_consistency, race_time_status_consistency e gap_zero_consistency. 
 
 Exemplos:
 
@@ -311,9 +311,9 @@ Exemplos:
 
 ## `position_status_consistency` !
 
-8 falha(s) em 196283.
+8 falha(s) em 205695.
 
-**Explicação (2003 POR):** Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes:  'status': '', 'total_laps': 0, 'time': '', 'position': nullA mesma lacuna explica falhas em known_status, race_time_status_consistency e gap_zero_consistency
+**Explicação (2003 POR):** Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes:  'status': '', 'total_laps': 0, 'time': '', 'position': nullA mesma lacuna explica falhas em known_status, race_time_status_consistency e gap_zero_consistency. 
 
 Exemplos:
 
@@ -369,9 +369,9 @@ Exemplos:
 
 ## `race_time_status_consistency` !
 
-86 falha(s) em 36593.
+89 falha(s) em 38730.
 
-**Explicação (Moto2 THA 2022 e 2024, 2003 POR + 2012 AUS Moto2):** 1. Status NOTFINISHFIRST (não completou a 1ª volta) com tempo parcial registrado: Beaubier (2022, 00:57.951), Aldeguer (2024, 00:50.985) e Arbolino (2024, 00:50.683). Pelo padrão, NOTFINISHFIRST vem sem tempo. Dado real, não bug de coleta.2. Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes:  'status': '', 'total_laps': 0, 'time': '', 'position': nullA mesma lacuna explica falhas em known_status, position_status_consistency e gap_zero_consistency
+**Explicação (Moto2 e Moto3 THA 2022 e 2024, 2026 POR Moto2 + 2026 HUN Moto3 | 2003 POR + 2012 AUS Moto2):** 1. Status NOTFINISHFIRST (não completou a 1ª volta) com tempo parcial da primeira volta registrado: Beaubier (2022, 00:57.951), Aldeguer (2024, 00:50.985), Arbolino (2024, 00:50.683),  Rueda (Moto2 POR 2026, 01:25.426), Moodley (Moto3 HUN 2026, 00:37.279) e Pini (Moto3 HUN 2026, 00:18.041).Pelo padrão, NOTFINISHFIRST vem sem tempo. Dado real, não bug de coleta.2. Lacuna da fonte: apesar de os dados existirem na internet, a API retornou dados faltantes:  'status': '', 'total_laps': 0, 'time': '', 'position': nullA mesma lacuna explica falhas em known_status, position_status_consistency e gap_zero_consistency.  
 
 Exemplos:
 
@@ -442,9 +442,9 @@ Exemplos:
 
 ## `gap_zero_consistency` !
 
-21 falha(s) em 196283.
+22 falha(s) em 205695.
 
-**Explicação (geral):** Empate exato entre pilotos. O desempate é pela segunda melhor volta, então o gap '0.000' de um P2 é real.Acosta, MotoGP ITA FP1 2025, empatado com Bezzecchi (P1), os dois com 01:46.199;Garzó, MotoE NED P2 2024, empatado com Torres, os dois com 01:39.965;Canet, Moto2 GER Q1 2023, P2 com gap 0.000;Guevara, Moto3 ITA RAC 2022, P2 com gap 0.000;outros...
+**Explicação (geral):** Empate exato entre pilotos. O desempate é pela segunda melhor volta, então o gap '0.000' de um P2 é real.Acosta, MotoGP ITA FP1 2025, empatado com Bezzecchi (P1), os dois com 01:46.199;Garzó, MotoE NED P2 2024, empatado com Torres, os dois com 01:39.965;Canet, Moto2 GER Q1 2023, P2 com gap 0.000;Guevara, Moto3 ITA RAC 2022, P2 com gap 0.000;outros... 
 
 Exemplos:
 
@@ -527,9 +527,9 @@ Exemplos:
 
 ## `riders_per_session_consistency` !
 
-1 falha(s) em 6523.
+1 falha(s) em 6830.
 
-**Explicação (2010 GER MotoGP RAC2):** Houve bandeira vermelha e apenas 17 pilotos relargaram. Desses, somente 12 terminaram a corrida
+**Explicação (2010 GER MotoGP RAC2):** Houve bandeira vermelha e apenas 17 pilotos relargaram. Desses, somente 12 terminaram a corrida. 
 
 Exemplos:
 
